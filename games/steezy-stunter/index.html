@@ -5,134 +5,118 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>LBX STUNT RIDER</title>
 <style>
-:root{--lime:#c5f36a;--ink:#101923}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111b2b;font-family:Arial,Helvetica,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;color:white;pointer-events:none}.top{display:flex;justify-content:space-between;align-items:flex-start;padding:15px 18px;text-shadow:0 2px 8px #17202b}.logo{font-weight:1000;font-size:clamp(16px,2.8vw,27px);letter-spacing:2px}.logo em{font-style:normal;color:var(--lime)}.stats{display:flex;gap:clamp(10px,2.5vw,27px);text-align:right;font-size:10px;letter-spacing:1.3px;font-weight:bold}.stats b{display:block;font-size:clamp(17px,2.6vw,25px);letter-spacing:0;color:var(--lime);margin-top:3px}
-#message{position:absolute;top:18%;left:50%;transform:translateX(-50%);font-weight:900;font-size:clamp(17px,3vw,28px);text-align:center;white-space:nowrap;text-shadow:0 3px 12px #18202a;letter-spacing:1px}#submessage{display:block;font-size:11px;letter-spacing:1px;margin-top:7px}
-#restart{position:absolute;right:16px;top:78px;pointer-events:auto;border:1px solid #ffffff66;border-radius:9px;background:#142338bb;color:white;padding:9px 13px;font-weight:900}
-#controls{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:auto}.group{display:flex;align-items:end;gap:8px}.key{min-width:clamp(48px,8vw,70px);height:clamp(49px,8vw,70px);border:1px solid #ffffff70;border-radius:14px;background:#122239cc;color:#fff;font-weight:900;font-size:clamp(11px,1.7vw,15px);box-shadow:0 5px 15px #0005;touch-action:none}.key:active,.key.active{background:var(--lime);color:#15202a}.key.wide{min-width:clamp(60px,10vw,88px)}.key.go{width:clamp(65px,11vw,88px);height:clamp(65px,11vw,88px);border-radius:50%;background:var(--lime);color:#18212a;font-size:16px}
-#tip{position:absolute;left:50%;bottom:clamp(92px,14vh,125px);transform:translateX(-50%);font-size:10px;letter-spacing:1px;color:#fff;text-shadow:0 2px 5px #000;white-space:nowrap;opacity:.9}
-@media(max-width:600px){.top{padding:11px}.stats{gap:9px}.key{min-width:45px}.group{gap:5px}#controls{padding:0 9px}.key.wide{min-width:55px}}
+:root{--lime:#c8f36a;--glass:#101c2ddd;--line:#ffffff35}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b2a;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block}
+button{font:900 12px Arial;letter-spacing:1px;color:#fff;background:#14243add;border:1px solid var(--line);border-radius:10px;padding:11px 14px}button:active{background:var(--lime);color:#17202b}
+#hud{position:fixed;inset:0;pointer-events:none}.top{display:flex;justify-content:space-between;padding:15px 18px;align-items:flex-start;text-shadow:0 2px 9px #111}.brand{font-size:clamp(17px,3vw,28px);font-weight:1000;letter-spacing:2px}.brand span{color:var(--lime)}.stats{display:flex;gap:20px;text-align:right;font-size:9px;letter-spacing:1.4px;color:#e6e8e8}.stats b{display:block;color:var(--lime);font-size:clamp(17px,3vw,25px);margin-top:4px;letter-spacing:0}
+#rightButtons{position:absolute;right:16px;top:78px;display:flex;gap:7px;pointer-events:auto}#hint{position:absolute;bottom:105px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1.2px;color:#fff;text-shadow:0 2px 7px #000;white-space:nowrap}
+#controls{position:absolute;bottom:13px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:auto}.cluster{display:flex;gap:7px;align-items:end}.pad{width:clamp(49px,8vw,68px);height:clamp(49px,8vw,68px);font-size:15px;background:#122239dd}.pad.go{width:clamp(66px,10vw,86px);height:clamp(66px,10vw,86px);border-radius:50%;background:var(--lime);color:#17202b}.pad.special{min-width:clamp(65px,10vw,84px)}
+#banner{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;font-size:clamp(17px,3vw,28px);font-weight:1000;letter-spacing:2px;text-shadow:0 3px 14px #15202c;white-space:nowrap}#banner small{display:block;font-size:10px;letter-spacing:1.5px;margin-top:8px;font-weight:700}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#101a2acc,#101a2a55),linear-gradient(0deg,#101a2a99,transparent);pointer-events:auto}
+.panel{width:min(540px,92vw);padding:25px;border:1px solid #ffffff45;border-radius:18px;background:#101c2ddd;box-shadow:0 18px 70px #0008;backdrop-filter:blur(12px)}
+.panel h1{font-size:clamp(27px,6vw,48px);line-height:.95;margin:0 0 8px;letter-spacing:1px}.panel h1 span{color:var(--lime)}.eyebrow{font-size:10px;letter-spacing:3px;color:#c8f36a;font-weight:900}.panel p{color:#c5ced3;font-size:13px;line-height:1.5}.menurow{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.menurow button{flex:1;min-width:120px}.primary{background:var(--lime);color:#17202b;border-color:var(--lime)}.choice{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.choice button{flex:1}.choice button.selected{border-color:var(--lime);color:var(--lime)}.hidden{display:none!important}
+#toast{position:absolute;top:33%;left:50%;transform:translateX(-50%);font-size:clamp(18px,4vw,30px);font-weight:1000;text-shadow:0 3px 15px #000;letter-spacing:2px;opacity:0;transition:opacity .15s;white-space:nowrap}
+@media(max-width:600px){.top{padding:10px}.stats{gap:9px}.cluster{gap:5px}.pad{width:45px;height:48px}.pad.special{min-width:58px}#controls{padding:0 8px}.panel{padding:20px}.stats div:nth-child(2){display:none}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
- <div class="top"><div class="logo">LBX <em>STUNT RIDER</em></div><div class="stats"><div>SPEED<b id="speed">0</b></div><div>DISTANCE<b id="distance">0 m</b></div><div>SCORE<b id="score">0</b></div><div>BEST<b id="best">0</b></div></div></div>
- <div id="message">RIDE INTO THE SUNSET<span id="submessage">BUILD SPEED · HIT RAMPS · LAND YOUR TRICKS</span></div>
- <button id="restart">↻ RESTART</button>
- <div id="tip">W / ↑ GAS　 A D / ← → FLIP　 X WHEELIE　 SPACE JUMP</div>
+ <div class="top"><div class="brand">LBX <span>STUNT RIDER</span></div><div class="stats"><div>SPEED<b id="speed">0</b></div><div>RUN<b id="distance">0 m</b></div><div>SCORE<b id="score">0</b></div><div>CASH<b id="cash">$0</b></div></div></div>
+ <div id="rightButtons"><button id="camera">CAM: CHASE</button><button id="pause">Ⅱ</button></div>
+ <div id="banner" class="hidden">SUNSET RUN<small>ARCADE MODE</small></div>
+ <div id="toast"></div>
+ <div id="hint">← → STEER　 SPACE / HOP　 SHIFT / BOOST</div>
  <div id="controls">
-  <div class="group"><button class="key" data-key="left">◀</button><button class="key" data-key="right">▶</button></div>
-  <div class="group"><button class="key" data-key="brake">BRAKE</button><button class="key wide" data-key="wheelie">WHEELIE</button><button class="key wide" data-key="jump">JUMP</button><button class="key go" data-key="gas">GO!</button></div>
+  <div class="cluster"><button class="pad" data-key="left">◀</button><button class="pad" data-key="right">▶</button></div>
+  <div class="cluster"><button class="pad special" data-key="hop">HOP</button><button class="pad special" data-key="boost">BOOST</button><button class="pad go" data-key="gas">GO</button></div>
+ </div>
+</div>
+<div id="menu">
+ <div class="panel">
+  <div class="eyebrow">NOVA GAMES PRESENTS</div>
+  <h1>LBX <span>STUNT RIDER</span></h1>
+  <p>A sunset-soaked arcade bike world. Cruise the open trail, collect glow tokens, hit the floating trick zones and build your high score. Big, exaggerated game physics — just for fun.</p>
+  <div class="choice"><button class="selected" data-bike="WASP X">WASP X</button><button data-bike="NIGHT RUNNER">NIGHT RUNNER</button><button data-bike="VOLT 01">VOLT 01</button></div>
+  <div class="menurow"><button class="primary" id="play">START RIDE →</button><button id="garage">GARAGE</button><button id="time">TIME: SUNSET</button></div>
+  <p id="garageText" class="hidden">Garage preview: choose one of three fictional arcade rides above. More unlocks are coming.</p>
  </div>
 </div>
 <script>
 (()=>{
-const canvas=document.getElementById('game'),c=canvas.getContext('2d'),$=id=>document.getElementById(id);
-let w=0,h=0,dpr=1,keys={},last=0,worldX=0,vx=0,y=0,vy=0,angle=0,spin=0,air=false,airTime=0,score=0,best=0,crash=false,crashTimer=0,combo=0,toast=0,toastText='',started=false,dust=[],suspension=0,wheelSpin=0,jumpLatch=false,lean=0;
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let W=0,H=0,D=1,keys={},last=0,active=false,paused=false,night=false,cameraMode=0,bikeName='WASP X';
+let speed=0,meters=0,score=0,cash=0,lane=0,laneV=0,air=0,airV=0,boost=0,combo=0,tokenTimer=0,flash=0,toastTimer=0,world=0,particles=[],best=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const ramps=[850,1640,2510,3460,4380,5330,6320,7420,8510,9670,10800,12000];
-function terrain(x){
- let yy=h*.775+Math.sin(x*.0025)*h*.023+Math.sin(x*.0062)*h*.008;
- for(let i=0;i<ramps.length;i++){let d=x-ramps[i];if(d>-95&&d<175){let t=clamp((d+95)/270,0,1);let shape=t<.52?Math.pow(t/.52,1.15):Math.pow((1-t)/.48,1.4);yy-=Math.sin(t*Math.PI)*h*.105+shape*h*.035;}}
- return yy;
-}
-function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;c.setTransform(dpr,0,0,dpr,0,0);if(!y)y=terrain(0)-24;}
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0)}
 addEventListener('resize',resize);resize();
-function reset(){worldX=0;vx=0;y=terrain(0)-25;vy=0;angle=0;spin=0;air=false;airTime=0;score=0;crash=false;crashTimer=0;combo=0;toast=0;started=false;dust=[];suspension=0;wheelSpin=0;jumpLatch=false;lean=0;setMessage('RIDE INTO THE SUNSET','BUILD SPEED · HIT RAMPS · LAND YOUR TRICKS');}
-function setMessage(a,b){$('message').firstChild.textContent=a;$('submessage').textContent=b;}
-function showToast(t){toastText=t;toast=1.65;setMessage(t,'');}
-function held(k){return !!keys[k];}
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(k==='r')reset();});
+function message(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=1.5}
+function start(){active=true;paused=false;$('menu').classList.add('hidden');$('banner').classList.add('hidden');speed=0;meters=0;score=0;cash=0;lane=0;laneV=0;air=0;airV=0;boost=0;combo=0;world=0;particles=[];$('pause').textContent='Ⅱ'}
+$('play').onclick=start;
+$('garage').onclick=()=>{$('garageText').classList.toggle('hidden')};
+$('time').onclick=()=>{night=!night;$('time').textContent='TIME: '+(night?'NIGHT':'SUNSET')};
+document.querySelectorAll('[data-bike]').forEach(b=>b.onclick=()=>{bikeName=b.dataset.bike;document.querySelectorAll('[data-bike]').forEach(x=>x.classList.toggle('selected',x===b))});
+$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';if(paused){$('menu').classList.remove('hidden');$('banner').classList.remove('hidden');$('banner').innerHTML='PAUSED<small>PRESS PLAY TO CONTINUE</small>';$('play').textContent='RESUME RIDE →'}else{$('menu').classList.add('hidden');$('banner').classList.add('hidden');$('play').textContent='START RIDE →'}};
+$('camera').onclick=()=>{$('camera').textContent='CAM: '+(['CHASE','LOW','WIDE'][cameraMode=(cameraMode+1)%3])};
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(k==='enter'&&!active)start();if(k==='escape'&&active)$('pause').click()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('active')},off=e=>{e.preventDefault();keys[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,off));});
-$('restart').onclick=reset;
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true;b.style.background='#c8f36a';b.style.color='#17202b'},off=e=>{e.preventDefault();keys[k]=false;b.style.background='';b.style.color=''};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,off))});
 function sky(){
- let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#172647');g.addColorStop(.36,'#755276');g.addColorStop(.68,'#e88764');g.addColorStop(1,'#ffd28e');c.fillStyle=g;c.fillRect(0,0,w,h);
- let sx=w*.76,sy=h*.37,r=Math.min(w,h)*.105,gl=c.createRadialGradient(sx,sy,2,sx,sy,r*4);gl.addColorStop(0,'#ffe9b8aa');gl.addColorStop(1,'#ffb36a00');c.fillStyle=gl;c.fillRect(0,0,w,h);
- c.fillStyle='#ffe6ad';c.beginPath();c.arc(sx,sy,r,0,Math.PI*2);c.fill();
- for(let i=0;i<7;i++){let x=((i*233-worldX*.10)%(w+250)+w+250)%(w+250)-100,yy=h*(.18+(i%3)*.065);c.fillStyle='#f4b69a55';c.beginPath();c.ellipse(x,yy,42,7,0,0,7);c.ellipse(x+27,yy-4,28,9,0,0,7);c.fill();}
- for(let layer=0;layer<3;layer++){c.fillStyle=['#674b6c','#3d465d','#28394b'][layer];c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+10;x+=10){let q=x+worldX*(.045+layer*.045);let yy=h*(.56+layer*.075)+Math.sin(q*.002+layer)*h*.04+Math.sin(q*.007)*h*.016;c.lineTo(x,yy);}c.lineTo(w,h);c.fill();}
+ let g=ctx.createLinearGradient(0,0,0,H);if(night){g.addColorStop(0,'#101c39');g.addColorStop(.55,'#3c426d');g.addColorStop(1,'#d17b74')}else{g.addColorStop(0,'#182747');g.addColorStop(.42,'#8b5972');g.addColorStop(.78,'#ef956b');g.addColorStop(1,'#ffd39a')}ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ let sx=W*.76,sy=H*.36,r=Math.min(W,H)*.105;let glow=ctx.createRadialGradient(sx,sy,2,sx,sy,r*3.8);glow.addColorStop(0,'#ffe8c4aa');glow.addColorStop(1,'#ffb16a00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=night?'#f4e8d2':'#ffe9b5';ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.fill();
+ for(let z=0;z<3;z++){ctx.fillStyle=['#71526d','#4b4a65','#303d54'][z];ctx.beginPath();ctx.moveTo(0,H*.7);for(let x=0;x<=W+10;x+=8){let q=x+world*(.08+z*.07);ctx.lineTo(x,H*(.48+z*.075)+Math.sin(q*.002)*H*.045+Math.sin(q*.006)*H*.015)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill()}
 }
-function bike(x,yy,a,wheeliePose){
- c.save();c.translate(x,yy);c.rotate(a+(wheeliePose?-.27:0));c.lineCap='round';c.lineJoin='round';
- function wheel(wx){c.fillStyle='#111820';c.beginPath();c.arc(wx,12,14,0,Math.PI*2);c.fill();c.strokeStyle='#dce6e7';c.lineWidth=2.5;c.stroke();c.strokeStyle='#8bcf4d';c.lineWidth=2;c.beginPath();c.arc(wx,12,8,0,Math.PI*2);c.stroke();c.fillStyle='#e7eee9';c.beginPath();c.arc(wx,12,2.5,0,Math.PI*2);c.fill();}
- wheel(-34);wheel(34);
- c.strokeStyle='#dce5e8';c.lineWidth=5;c.beginPath();c.moveTo(-34,12);c.lineTo(-12,-8);c.lineTo(12,10);c.lineTo(34,12);c.moveTo(-12,-8);c.lineTo(1,-24);c.lineTo(12,10);c.stroke();
- c.strokeStyle='#a8e65c';c.lineWidth=8;c.beginPath();c.moveTo(-12,-8);c.lineTo(4,-23);c.lineTo(19,-10);c.stroke();
- c.strokeStyle='#1b2732';c.lineWidth=6;c.beginPath();c.moveTo(-19,-24);c.lineTo(6,-24);c.moveTo(26,-3);c.lineTo(39,-19);c.lineTo(49,-19);c.stroke();
- c.fillStyle='#e8f0f0';c.beginPath();c.ellipse(0,-35,9,12,-.2,0,Math.PI*2);c.fill();
- c.strokeStyle='#e8f0f0';c.lineWidth=6;c.beginPath();c.moveTo(0,-25);c.lineTo(-11,-9);c.lineTo(-24,-5);c.moveTo(-11,-9);c.lineTo(9,-5);c.lineTo(18,5);c.stroke();
- c.restore();
+function road(){
+ let horizon=H*.55,base=H*.91,center=W*.5-lane*W*.12;
+ ctx.fillStyle='#26352f';ctx.fillRect(0,horizon,W,H-horizon);
+ // perspective road
+ ctx.fillStyle='#4a4b4b';ctx.beginPath();ctx.moveTo(W*.48,horizon);ctx.lineTo(W*.52,horizon);ctx.lineTo(W*.98,base);ctx.lineTo(W*.02,base);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#d9c69a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W*.48,horizon);ctx.lineTo(W*.02,base);ctx.moveTo(W*.52,horizon);ctx.lineTo(W*.98,base);ctx.stroke();
+ for(let i=0;i<16;i++){let p=((i/16+world*.018)%1),y=horizon+(base-horizon)*p,half=2+p*W*.48;ctx.fillStyle=i%2?'#f6d7a0':'#c7c1a3';ctx.fillRect(W*.5-half*.34,y,Math.max(1,p*5),Math.max(1,p*2))}
+ // roadside light gates
+ for(let i=0;i<7;i++){let p=((i/7+world*.008)%1);if(p<.08)continue;let y=horizon+(base-horizon)*p,scale=.15+p*1.1,x=(i%2?W*.82:W*.18);ctx.fillStyle='#1e302d';ctx.fillRect(x-3*scale,y-34*scale,6*scale,34*scale);ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(x,y-37*scale,5*scale,0,Math.PI*2);ctx.fill()}
+ // glowing trail markers
+ for(let i=0;i<5;i++){let p=((i/5+world*.012)%1);let y=horizon+(base-horizon)*p;let x=W*.5+Math.sin(i*9+world*.025)*W*.34*p;ctx.fillStyle='#c8f36a';ctx.globalAlpha=.22+p*.6;ctx.beginPath();ctx.arc(x,y,2+p*8,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+}
+function drawBike(){
+ let x=W*.5+lane*W*.12,y=H*(cameraMode===1?.77:.73)-air*H*.15,scale=Math.min(W/850,H/650)*(cameraMode===2?.8:1);
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // shadow
+ ctx.fillStyle='#111a1d77';ctx.beginPath();ctx.ellipse(0,40+air*12,76,15,0,0,Math.PI*2);ctx.fill();
+ // wheels
+ for(let wx of [-42,42]){ctx.fillStyle='#10171d';ctx.beginPath();ctx.ellipse(wx,20,18,28,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b7c6c5';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#c8f36a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(wx,20,9,18,0,0,Math.PI*2);ctx.stroke()}
+ // chassis / fork
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#dbe2dd';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-42,20);ctx.lineTo(-15,-7);ctx.lineTo(18,20);ctx.lineTo(42,20);ctx.moveTo(-15,-7);ctx.lineTo(2,-30);ctx.lineTo(18,20);ctx.stroke();
+ ctx.strokeStyle='#c8f36a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-15,-7);ctx.lineTo(4,-28);ctx.lineTo(25,-9);ctx.stroke();
+ ctx.strokeStyle='#1b2631';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-20,-29);ctx.lineTo(10,-29);ctx.moveTo(29,-2);ctx.lineTo(45,-39);ctx.lineTo(56,-39);ctx.stroke();
+ // rider, deliberately stylized
+ ctx.fillStyle='#202b39';ctx.beginPath();ctx.ellipse(-2,-48,13,21,-.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e7ece7';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-4,-55);ctx.lineTo(-23,-29);ctx.lineTo(-36,-17);ctx.moveTo(-23,-29);ctx.lineTo(10,-19);ctx.lineTo(28,8);ctx.stroke();
+ ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(1,-75,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172536';ctx.fillRect(5,-79,13,5);
+ ctx.restore();
 }
 function update(dt){
- if(crash){crashTimer-=dt;vx*=Math.pow(.25,dt);if(crashTimer<=0)setMessage('WIPEOUT','PRESS RESTART TO RIDE AGAIN');return;}
- const gas=held('w')||held('arrowup')||held('gas'),brake=held('s')||held('arrowdown')||held('brake'),wheelie=held('x')||held('wheelie');
- const jump=held('jump')||held(' ');
- if(gas){vx+=12.5*dt;started=true;}else vx-=1.25*dt;
- if(brake)vx-=19*dt;
- vx=clamp(vx,0,17.5);
- wheelSpin+=vx*dt*.48;
- worldX+=vx*dt*22;
- let gy=terrain(worldX)-25;
- if(!air){
-  // Arcade suspension: springy chassis response over uneven ground.
-  let slope=Math.atan((terrain(worldX+8)-terrain(worldX-8))/16);
-  let desired=gy;
-  let springError=desired-y;
-  vy+=springError*24*dt;
-  vy*=Math.pow(.12,dt);
-  y+=vy*dt;
-  suspension=clamp(-springError*.35,-5,7);
-  angle+=(slope-angle)*Math.min(1,dt*7);
-  if(wheelie&&vx>1.5){angle+=(-.62-angle)*Math.min(1,dt*5.5);}
-  else if(!wheelie&&Math.abs(angle-slope)<.08)angle+=(slope-angle)*.08;
-  if(jump&&!jumpLatch&&vx>1){air=true;airTime=0;vy=-Math.max(6,vx*.55);spin=0;jumpLatch=true;}
-  if(!jump)jumpLatch=false;
-  // Leave the lip of an actual ramp with a speed-dependent launch.
-  if(!air&&vx>5.5&&terrain(worldX+24)<terrain(worldX)-5){air=true;airTime=0;vy=-Math.max(4.2,vx*.34);spin=0;}
-  y=clamp(y,gy-9,gy+5);
- }else{
-  airTime+=dt;
-  vy+=17.5*dt;
-  y+=vy*dt;
-  let rot=(held('a')||held('arrowleft')||held('left')?-1:0)+(held('d')||held('arrowright')||held('right')?1:0);
-  angle+=rot*2.85*dt;
-  spin+=rot*2.85*dt;
-  let ground=terrain(worldX)-25;
-  if(y>=ground&&vy>0){
-   y=ground;air=false;vy=0;
-   let norm=((angle+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
-   if(Math.abs(norm)>.88){crash=true;crashTimer=1.1;showToast('WIPEOUT');}
-   else{
-    let flips=Math.floor(Math.abs(spin)/(Math.PI*2));
-    let points=Math.round(airTime*95+Math.abs(spin)*45+flips*400+(wheelie?60:0));
-    if(airTime>.28){score+=Math.max(40,points);best=Math.max(best,score);showToast(flips?flips+' FLIP'+(flips>1?'S':'')+' · +'+points:'CLEAN LANDING · +'+Math.max(40,points));}
-    angle=norm*.16;spin=0;airTime=0;suspension=5;
-   }
-  }
- }
- if(vx>1&&Math.random()<.3){dust.push({x:w*.32-25,y:terrain(worldX)-7,vx:-Math.random()*55-15,vy:-Math.random()*24,life:.42});}
- dust=dust.filter(p=>p.life>0);dust.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;});
- if(toast>0){toast-=dt;if(toast<=0)setMessage('','');}
- $('speed').textContent=Math.round(vx*3.2);$('distance').textContent=Math.floor(worldX/10)+' m';$('score').textContent=score;$('best').textContent=Math.max(best,score);
+ if(!active||paused)return;
+ let left=keys.arrowleft||keys.a||keys.left,right=keys.arrowright||keys.d||keys.right,gas=keys.arrowup||keys.w||keys.gas,hop=keys[' ']||keys.hop,boostKey=keys.shift||keys.boost;
+ speed=clamp(speed+(gas?23:-7)*dt,0,boost>0?34:24);
+ if(boostKey&&boost<=0&&speed>7){boost=1.5;message('GLOW BOOST!')}
+ if(boost>0){boost-=dt;speed=clamp(speed+11*dt,0,34);for(let i=0;i<3;i++)particles.push({x:W*.5+(Math.random()-.5)*60,y:H*.8,vx:(Math.random()-.5)*100,vy:Math.random()*55,life:.5})}
+ laneV+=( (right?1:0)-(left?1:0))*14*dt;laneV*=Math.pow(.08,dt);lane=clamp(lane+laneV*dt,-1.35,1.35);
+ if(hop&&air<=0){air=1;airV=2.7;message('ARCADE HOP!')}
+ if(air>0){airV-=4.8*dt;air+=airV*dt;if(air<=0){air=0;score+=Math.round(80+speed*8);cash+=5;message('CLEAN LANDING  +5 TOKENS')}}
+ world+=speed*dt;meters+=speed*dt*2.4;score+=Math.floor(speed*dt*1.3);
+ tokenTimer-=dt;if(tokenTimer<=0){tokenTimer=2.2;if(Math.abs(lane)<1.1){cash+=1;score+=25;particles.push({x:W*.5+lane*W*.12,y:H*.67,vx:0,vy:-45,life:.8})}}
+ particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}
+ $('speed').textContent=Math.round(speed*4);$('distance').textContent=Math.floor(meters)+' m';$('score').textContent=score.toLocaleString();$('cash').textContent='$'+cash;
 }
 function render(){
- sky();
- // track body and surface
- c.fillStyle='#24362f';c.beginPath();c.moveTo(0,h);for(let sx=0;sx<=w+8;sx+=5){let wx=worldX+(sx-w*.32);c.lineTo(sx,terrain(wx));}c.lineTo(w,h);c.fill();
- c.strokeStyle='#c5d78c';c.lineWidth=5;c.beginPath();for(let sx=0;sx<=w+8;sx+=5){let yy=terrain(worldX+(sx-w*.32));if(sx===0)c.moveTo(sx,yy);else c.lineTo(sx,yy);}c.stroke();
- c.strokeStyle='#e9bc83';c.lineWidth=2;c.beginPath();for(let sx=0;sx<=w+8;sx+=12){let yy=terrain(worldX+(sx-w*.32))+13;if(sx===0)c.moveTo(sx,yy);else c.lineTo(sx,yy);}c.stroke();
- // scrubby trees and track markers
- for(let i=0;i<16;i++){let wx=Math.floor((worldX-w*.32)/180)*180+i*180+90,sx=wx-worldX+w*.32,yy=terrain(wx);if(sx<-30||sx>w+30)continue;c.fillStyle='#1e342f';c.beginPath();c.moveTo(sx,yy);c.lineTo(sx-13,yy-32);c.lineTo(sx-3,yy-27);c.lineTo(sx+5,yy-46);c.lineTo(sx+19,yy);c.fill();}
- dust.forEach(p=>{c.globalAlpha=clamp(p.life/.45,0,1);c.fillStyle='#f4d4a1';c.beginPath();c.arc(p.x,p.y,3,0,Math.PI*2);c.fill();c.globalAlpha=1;});
- bike(w*.32,y+suspension,angle,!air&&(held('x')||held('wheelie'))&&vx>2);
- // small track distance marker
- c.fillStyle='#ffffff55';c.font='bold 10px Arial';c.fillText('NOVA DESERT RUN',w-145,h*.58);
- if(crash){c.fillStyle='#08111dcc';c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#fff';c.font='1000 38px Arial';c.fillText('WIPEOUT!',w/2,h/2);c.font='bold 14px Arial';c.fillText('RESTART TO TRY AGAIN',w/2,h/2+28);}
+ sky();road();
+ particles.forEach(p=>{ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
+ drawBike();
+ if(!active){ctx.fillStyle='#fff';ctx.font='900 12px Arial';ctx.textAlign='center';ctx.fillText('YOUR RIDE STARTS HERE',W/2,H*.84)}
 }
-function loop(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;update(dt);render();requestAnimationFrame(loop);}
+function loop(t){let dt=Math.min(.04,(t-last)/1000||.016);last=t;update(dt);render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 })();
 </script>
