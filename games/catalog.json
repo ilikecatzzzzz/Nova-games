@@ -29,6 +29,13 @@
       "path": "/games/dirt-dash/",
       "kind": "arcade-bike",
       "status": "original"
+    },
+    {
+      "id": "hill-climb",
+      "name": "NOVA Hill Climb",
+      "path": "/games/hill-climb/",
+      "kind": "hill-climb",
+      "status": "original"
     }
   ]
 }
