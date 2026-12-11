@@ -18,11 +18,11 @@ button,select{font:900 11px Arial;letter-spacing:1px;color:#fff;background:#1726
 <div id="topBtns"><button id="cam">CAM: NORMAL</button><button id="pause">Ⅱ</button></div><div id="toast"></div>
 <div class="hint" id="hint">HOLD D / GO TO RIDE · WHEELIE: ↑ · LEAN: ← → · HOP: SPACE</div>
 <div id="controls"><div class="group"><button class="pad" data-key="leanL">◀ LEAN</button><button class="pad" data-key="leanR">LEAN ▶</button></div><div class="group"><button class="pad trick" data-key="wheelie">WHEELIE</button><button class="pad trick" data-key="hop">HOP</button><button class="pad go" data-key="gas">GO</button></div></div></div>
-<div id="menu"><div class="panel"><div class="eyebrow">NOVA GAMES PRESENTS</div><h1>LBX <em>STUNT RIDER</em></h1><p>A side-scrolling stunt ride. Build speed, lift the front wheel, balance your landings and chase a new high score through the sunset.</p>
+<div id="menu"><div class="panel"><div class="eyebrow">NOVA GAMES PRESENTS</div><h1>LBX <em>STUNT RIDER</em></h1><p>A side-scrolling electric dirt-bike stunt game. Ride a Surron-inspired bike through a smooth sunset road, lift the front wheel and chase a new high score.</p>
 <div class="section"><label>CHOOSE YOUR BIKE</label><div class="choices" id="bikes"><button class="selected" data-bike="WASP X">WASP X</button><button data-bike="NIGHT RUNNER">NIGHT RUNNER</button><button data-bike="VOLT 01">VOLT 01</button></div></div>
 <div class="section"><label>RIDE LOCATION</label><div class="choices" id="maps"><button class="selected" data-map="docks">CONTAINER DOCKS</button><button data-map="beach">BEACH BOULEVARD</button><button data-map="cliffs">SUNSET CLIFFS</button></div></div>
 <div class="actions"><button class="primary" id="play">START RIDE →</button><button id="garage">GARAGE / RIDES</button><button id="settings">SETTINGS</button></div>
-<p id="extra" class="small">Controls: hold D or GO to accelerate. Up / Wheelie lifts the front. Left and right balance in the air. Space / Hop launches over bumps. Land both wheels smoothly for bonus points.</p></div></div>
+<p id="extra" class="small">Controls: hold D or GO to accelerate. Up / Wheelie lifts the front. Left and right balance in the air. Space / Hop launches into tricks. Land both wheels smoothly for bonus points.</p></div></div>
 <script>
 (()=>{
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
@@ -32,10 +32,7 @@ const bike={x:80,y:0,vx:0,vy:0,angle:0,spin:0,lean:0,ground:true,wheelie:0,airTi
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
 const maps={docks:{title:'CONTAINER DOCKS',sky:['#1a2945','#a35f70','#f4a36e'],ground:'#313b42',accent:'#c8f36a'},beach:{title:'BEACH BOULEVARD',sky:['#23465e','#db8c76','#ffd39b'],ground:'#b98c62',accent:'#7ce0d2'},cliffs:{title:'SUNSET CLIFFS',sky:['#222947','#a64e68','#f49b70'],ground:'#49404a',accent:'#f5c16c'}};
-function terrain(x){let base=H*.79, y=base+Math.sin(x*.006)*15+Math.sin(x*.017)*5;let section=Math.floor(x/780);let local=x-section*780;
- if(local>420&&local<590)y-=Math.sin((local-420)/170*Math.PI)*Math.min(100,H*.13);
- if(local>655&&local<740)y-=Math.sin((local-655)/85*Math.PI)*Math.min(48,H*.07);
- return y}
+function terrain(x){return H*.79}
 function reset(){bike.x=80;bike.y=terrain(bike.x)-34;bike.vx=0;bike.vy=0;bike.angle=0;bike.spin=0;bike.lean=0;bike.ground=true;bike.wheelie=0;bike.airTime=0;meters=0;runScore=0;score=0;boost=0;combo=0;particles=[]}
 function say(t){toastText=t;toastTime=1.7;$('toast').textContent=t;$('toast').style.opacity=1}
 function enterRide(){reset();mode='ride';$('menu').classList.add('hidden');$('play').textContent='START RIDE →';$('hint').textContent='HOLD D / GO TO RIDE · WHEELIE: ↑ · LEAN: ← → · HOP: SPACE';}
@@ -104,19 +101,27 @@ function drawWorld(cameraX){
  for(let i=0;i<5;i++){let wx=Math.floor((cameraX/600)+i)*600+350;let x=wx-cameraX;if(x>-30&&x<W+30){let y=terrain(wx)-85;ctx.strokeStyle='#c8f36a';ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#eaffbd';ctx.font='900 10px Arial';ctx.textAlign='center';ctx.fillText('TRICK',x,y-20)}}
 }
 function drawBike(cameraX){
- let sx=bike.x-cameraX,sy=bike.y,scale=clamp(Math.min(W/950,H/700),.62,1.15);ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.rotate(bike.angle);
- // ground shadow
- ctx.restore();ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#08101a';ctx.beginPath();ctx.ellipse(sx,terrain(bike.x)+2,57*scale,7*scale,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ let sx=bike.x-cameraX,sy=bike.y,scale=clamp(Math.min(W/950,H/700),.72,1.3);
+ ctx.save();ctx.globalAlpha=.24;ctx.fillStyle='#08101a';ctx.beginPath();ctx.ellipse(sx,terrain(bike.x)+3,76*scale,9*scale,0,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.rotate(bike.angle);
- const wheel=(x)=>{ctx.fillStyle='#111820';ctx.beginPath();ctx.arc(x,0,16,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d3d8d0';ctx.lineWidth=2.5;ctx.stroke();ctx.strokeStyle='#82949b';ctx.lineWidth=1;for(let i=0;i<8;i++){let a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+Math.cos(a)*13,Math.sin(a)*13);ctx.stroke()}ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(x,0,3,0,Math.PI*2);ctx.fill()};
- wheel(-25);wheel(29);
- // frame, fork, swingarm
- ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#d6dedc';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-8,-23);ctx.lineTo(13,-18);ctx.lineTo(29,0);ctx.moveTo(-8,-23);ctx.lineTo(1,-39);ctx.lineTo(13,-18);ctx.moveTo(-25,0);ctx.lineTo(13,-18);ctx.stroke();
- ctx.strokeStyle=bikeName==='NIGHT RUNNER'?'#ef8b66':bikeName==='VOLT 01'?'#73d8d0':'#c8f36a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-10,-25);ctx.lineTo(8,-35);ctx.lineTo(19,-20);ctx.stroke();
- ctx.strokeStyle='#202c38';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(25,-2);ctx.lineTo(38,-41);ctx.lineTo(48,-41);ctx.moveTo(-13,-32);ctx.lineTo(6,-32);ctx.stroke();
- // rider torso and limbs
- ctx.strokeStyle='#e9ece7';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-2,-43);ctx.lineTo(-12,-64);ctx.lineTo(2,-76);ctx.moveTo(-9,-58);ctx.lineTo(17,-39);ctx.lineTo(37,-40);ctx.moveTo(-10,-60);ctx.lineTo(-23,-39);ctx.lineTo(-18,-24);ctx.moveTo(-4,-44);ctx.lineTo(8,-22);ctx.lineTo(16,-8);ctx.stroke();
- ctx.fillStyle='#253346';ctx.beginPath();ctx.ellipse(-1,-44,11,17,-.25,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(4,-84,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#152333';ctx.fillRect(8,-87,12,5);
+ const tire=(x)=>{ctx.fillStyle='#10151b';ctx.beginPath();ctx.arc(x,0,23,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#35424a';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#89969a';ctx.lineWidth=1.5;for(let i=0;i<12;i++){let a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+Math.cos(a)*19,Math.sin(a)*19);ctx.stroke()}ctx.fillStyle='#c5d0cf';ctx.beginPath();ctx.arc(x,0,5,0,Math.PI*2);ctx.fill()};
+ tire(-48);tire(53);
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#d2d9d5';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-48,0);ctx.lineTo(-19,-37);ctx.lineTo(21,-29);ctx.lineTo(53,0);ctx.moveTo(-19,-37);ctx.lineTo(6,-53);ctx.lineTo(21,-29);ctx.moveTo(-48,0);ctx.lineTo(21,-29);ctx.stroke();
+ ctx.strokeStyle='#aeb8b9';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(27,-36);ctx.lineTo(53,-2);ctx.moveTo(-45,-2);ctx.lineTo(-19,-37);ctx.stroke();
+ ctx.strokeStyle='#e5e8e3';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,-42);ctx.lineTo(57,-3);ctx.stroke();
+ ctx.strokeStyle='#c8f36a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-20,-40);ctx.lineTo(-4,-62);ctx.lineTo(26,-48);ctx.lineTo(17,-28);ctx.closePath();ctx.stroke();
+ ctx.fillStyle=bikeName==='NIGHT RUNNER'?'#c96e53':bikeName==='VOLT 01'?'#60b9b5':'#d6dfd8';ctx.beginPath();ctx.moveTo(-17,-42);ctx.lineTo(-3,-61);ctx.lineTo(22,-52);ctx.lineTo(29,-34);ctx.lineTo(4,-27);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#27333c';ctx.beginPath();ctx.moveTo(-8,-43);ctx.lineTo(1,-54);ctx.lineTo(15,-49);ctx.lineTo(18,-37);ctx.lineTo(0,-34);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#171f29';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-22,-66);ctx.lineTo(12,-67);ctx.lineTo(27,-59);ctx.moveTo(-5,-67);ctx.lineTo(-22,-73);ctx.moveTo(34,-50);ctx.lineTo(49,-56);ctx.lineTo(60,-56);ctx.moveTo(-3,-25);ctx.lineTo(13,-22);ctx.stroke();
+ ctx.strokeStyle='#c7d1d0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(51,-5);ctx.lineTo(40,-66);ctx.lineTo(51,-70);ctx.moveTo(-17,-39);ctx.lineTo(-29,-71);ctx.stroke();
+ // Rider in a tucked motocross stance with a full-face helmet.
+ ctx.strokeStyle='#182331';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(-3,-70);ctx.lineTo(-20,-91);ctx.lineTo(-29,-69);ctx.lineTo(-17,-48);ctx.lineTo(-1,-31);ctx.lineTo(10,-12);ctx.moveTo(-17,-48);ctx.lineTo(-40,-26);ctx.lineTo(-47,-8);ctx.moveTo(-2,-31);ctx.lineTo(21,-12);ctx.lineTo(39,-8);ctx.stroke();
+ ctx.strokeStyle='#e5e8e4';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-13,-83);ctx.lineTo(1,-102);ctx.lineTo(18,-89);ctx.lineTo(30,-67);ctx.moveTo(-8,-82);ctx.lineTo(-34,-61);ctx.lineTo(-44,-39);ctx.stroke();
+ ctx.strokeStyle='#c8f36a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-84);ctx.lineTo(7,-99);ctx.stroke();
+ ctx.fillStyle='#161e2a';ctx.beginPath();ctx.ellipse(7,-115,17,19,-.18,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d5ddd9';ctx.beginPath();ctx.moveTo(10,-119);ctx.lineTo(28,-115);ctx.lineTo(25,-108);ctx.lineTo(9,-110);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.moveTo(-7,-127);ctx.lineTo(7,-134);ctx.lineTo(19,-128);ctx.lineTo(17,-123);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#151d27';ctx.beginPath();ctx.arc(-45,-38,6,0,Math.PI*2);ctx.arc(60,-56,6,0,Math.PI*2);ctx.fill();ctx.fillRect(30,-13,17,7);ctx.fillRect(-23,-16,16,7);
  ctx.restore();
 }
 function render(){let camX=mode==='menu'?0:Math.max(0,bike.x-(W*(cam===2?.36:cam===1?.28:.3)));drawSky(camX);drawWorld(camX);if(mode!=='menu')drawBike(camX);particles.forEach(p=>{ctx.globalAlpha=clamp(p.t*2,0,1);ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(p.x-camX,p.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});if(mode==='menu'){ctx.fillStyle='#ffffff20';ctx.font='900 12px Arial';ctx.textAlign='center';ctx.fillText(maps[mapName].title,W/2,H*.87)}}
