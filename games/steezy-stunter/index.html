@@ -35,7 +35,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ramps=[850,1640,2510,3460,4380,5330,6320,7420,8510,9670,10800,12000];
 function terrain(x){
  let yy=h*.775+Math.sin(x*.0025)*h*.023+Math.sin(x*.0062)*h*.008;
- for(let i=0;i<ramps.length;i++){let d=x-ramps[i];if(d>-95&&d<175){let t=clamp((d+95)/270,0,1);let shape=t<.52?Math.pow(t/.52,1.15):Math.pow((1-t)/.48,1.4);yy-=Math.sin(t*Math.PI*.88)*h*.105+shape*h*.035;}}
+ for(let i=0;i<ramps.length;i++){let d=x-ramps[i];if(d>-95&&d<175){let t=clamp((d+95)/270,0,1);let shape=t<.52?Math.pow(t/.52,1.15):Math.pow((1-t)/.48,1.4);yy-=Math.sin(t*Math.PI)*h*.105+shape*h*.035;}}
  return yy;
 }
 function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;c.setTransform(dpr,0,0,dpr,0,0);if(!y)y=terrain(0)-24;}
@@ -92,7 +92,7 @@ function update(dt){
    else{
     let flips=Math.floor(Math.abs(spin)/(Math.PI*2));
     let points=Math.round(airTime*110+Math.abs(spin)*55+flips*450+(wheelie?80:0));
-    if(airTime>.25){score+=Math.max(50,points);showToast(flips?flips+' FLIP'+(flips>1?'S':'')+' · +'+points:'CLEAN LANDING · +'+Math.max(50,points));}
+    if(airTime>.25){score+=Math.max(50,points);best=Math.max(best,score);showToast(flips?flips+' FLIP'+(flips>1?'S':'')+' · +'+points:'CLEAN LANDING · +'+Math.max(50,points));}
     angle=norm*.18;spin=0;airTime=0;
    }
   }
