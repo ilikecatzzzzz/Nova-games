@@ -18,7 +18,7 @@ button,select{font:900 11px Arial;letter-spacing:1px;color:#fff;background:#1726
 <div id="topBtns"><button id="cam">CAM: NORMAL</button><button id="pause">Ⅱ</button></div><div id="toast"></div>
 <div class="hint" id="hint">HOLD D / GO TO RIDE · WHEELIE: ↑ · LEAN: ← → · HOP: SPACE</div>
 <div id="controls"><div class="group"><button class="pad" data-key="leanL">◀ LEAN</button><button class="pad" data-key="leanR">LEAN ▶</button></div><div class="group"><button class="pad trick" data-key="wheelie">WHEELIE</button><button class="pad trick" data-key="hop">HOP</button><button class="pad go" data-key="gas">GO</button></div></div></div>
-<div id="menu"><div class="panel"><div class="eyebrow">NOVA GAMES PRESENTS</div><h1>LBX <em>STUNT RIDER</em></h1><p>A side-scrolling electric dirt-bike stunt game. Ride a Surron-inspired bike through a smooth sunset road, lift the front wheel and chase a new high score.</p>
+<div id="menu"><div class="panel"><div class="eyebrow">NOVA GAMES PRESENTS</div><h1>LBX <em>STUNT RIDER</em></h1><p>A side-scrolling electric dirt-bike stunt game. Ride a Surron LBX-style electric dirt bike through a smooth, flat sunset road, lift the front wheel and chase a new high score.</p>
 <div class="section"><label>CHOOSE YOUR BIKE</label><div class="choices" id="bikes"><button class="selected" data-bike="WASP X">WASP X</button><button data-bike="NIGHT RUNNER">NIGHT RUNNER</button><button data-bike="VOLT 01">VOLT 01</button></div></div>
 <div class="section"><label>RIDE LOCATION</label><div class="choices" id="maps"><button class="selected" data-map="docks">CONTAINER DOCKS</button><button data-map="beach">BEACH BOULEVARD</button><button data-map="cliffs">SUNSET CLIFFS</button></div></div>
 <div class="actions"><button class="primary" id="play">START RIDE →</button><button id="garage">GARAGE / RIDES</button><button id="settings">SETTINGS</button></div>
@@ -102,26 +102,50 @@ function drawWorld(cameraX){
 }
 function drawBike(cameraX){
  let sx=bike.x-cameraX,sy=bike.y,scale=clamp(Math.min(W/950,H/700),.72,1.3);
- ctx.save();ctx.globalAlpha=.24;ctx.fillStyle='#08101a';ctx.beginPath();ctx.ellipse(sx,terrain(bike.x)+3,76*scale,9*scale,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Flat, clean asphalt: no random bumps or procedural terrain.
+ ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#080d12';ctx.beginPath();ctx.ellipse(sx,terrain(bike.x)+3,82*scale,10*scale,0,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.rotate(bike.angle);
- const tire=(x)=>{ctx.fillStyle='#10151b';ctx.beginPath();ctx.arc(x,0,23,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#35424a';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#89969a';ctx.lineWidth=1.5;for(let i=0;i<12;i++){let a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+Math.cos(a)*19,Math.sin(a)*19);ctx.stroke()}ctx.fillStyle='#c5d0cf';ctx.beginPath();ctx.arc(x,0,5,0,Math.PI*2);ctx.fill()};
- tire(-48);tire(53);
- ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#d2d9d5';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-48,0);ctx.lineTo(-19,-37);ctx.lineTo(21,-29);ctx.lineTo(53,0);ctx.moveTo(-19,-37);ctx.lineTo(6,-53);ctx.lineTo(21,-29);ctx.moveTo(-48,0);ctx.lineTo(21,-29);ctx.stroke();
- ctx.strokeStyle='#aeb8b9';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(27,-36);ctx.lineTo(53,-2);ctx.moveTo(-45,-2);ctx.lineTo(-19,-37);ctx.stroke();
- ctx.strokeStyle='#e5e8e3';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,-42);ctx.lineTo(57,-3);ctx.stroke();
- ctx.strokeStyle='#c8f36a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-20,-40);ctx.lineTo(-4,-62);ctx.lineTo(26,-48);ctx.lineTo(17,-28);ctx.closePath();ctx.stroke();
- ctx.fillStyle=bikeName==='NIGHT RUNNER'?'#c96e53':bikeName==='VOLT 01'?'#60b9b5':'#d6dfd8';ctx.beginPath();ctx.moveTo(-17,-42);ctx.lineTo(-3,-61);ctx.lineTo(22,-52);ctx.lineTo(29,-34);ctx.lineTo(4,-27);ctx.closePath();ctx.fill();
- ctx.fillStyle='#27333c';ctx.beginPath();ctx.moveTo(-8,-43);ctx.lineTo(1,-54);ctx.lineTo(15,-49);ctx.lineTo(18,-37);ctx.lineTo(0,-34);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#171f29';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-22,-66);ctx.lineTo(12,-67);ctx.lineTo(27,-59);ctx.moveTo(-5,-67);ctx.lineTo(-22,-73);ctx.moveTo(34,-50);ctx.lineTo(49,-56);ctx.lineTo(60,-56);ctx.moveTo(-3,-25);ctx.lineTo(13,-22);ctx.stroke();
- ctx.strokeStyle='#c7d1d0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(51,-5);ctx.lineTo(40,-66);ctx.lineTo(51,-70);ctx.moveTo(-17,-39);ctx.lineTo(-29,-71);ctx.stroke();
- // Rider in a tucked motocross stance with a full-face helmet.
- ctx.strokeStyle='#182331';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(-3,-70);ctx.lineTo(-20,-91);ctx.lineTo(-29,-69);ctx.lineTo(-17,-48);ctx.lineTo(-1,-31);ctx.lineTo(10,-12);ctx.moveTo(-17,-48);ctx.lineTo(-40,-26);ctx.lineTo(-47,-8);ctx.moveTo(-2,-31);ctx.lineTo(21,-12);ctx.lineTo(39,-8);ctx.stroke();
- ctx.strokeStyle='#e5e8e4';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-13,-83);ctx.lineTo(1,-102);ctx.lineTo(18,-89);ctx.lineTo(30,-67);ctx.moveTo(-8,-82);ctx.lineTo(-34,-61);ctx.lineTo(-44,-39);ctx.stroke();
- ctx.strokeStyle='#c8f36a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-84);ctx.lineTo(7,-99);ctx.stroke();
- ctx.fillStyle='#161e2a';ctx.beginPath();ctx.ellipse(7,-115,17,19,-.18,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#d5ddd9';ctx.beginPath();ctx.moveTo(10,-119);ctx.lineTo(28,-115);ctx.lineTo(25,-108);ctx.lineTo(9,-110);ctx.closePath();ctx.fill();
- ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.moveTo(-7,-127);ctx.lineTo(7,-134);ctx.lineTo(19,-128);ctx.lineTo(17,-123);ctx.closePath();ctx.fill();
- ctx.fillStyle='#151d27';ctx.beginPath();ctx.arc(-45,-38,6,0,Math.PI*2);ctx.arc(60,-56,6,0,Math.PI*2);ctx.fill();ctx.fillRect(30,-13,17,7);ctx.fillRect(-23,-16,16,7);
+ const wheel=(x)=>{
+   ctx.fillStyle='#101318';ctx.beginPath();ctx.arc(x,0,24,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#343b40';ctx.lineWidth=2.5;ctx.stroke();
+   ctx.save();ctx.translate(x,0);
+   for(let i=0;i<20;i++){let a=i*Math.PI/10;ctx.save();ctx.rotate(a);ctx.fillStyle='#252c31';ctx.fillRect(-2,-25,4,5);ctx.restore()}
+   ctx.strokeStyle='#aab3b5';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle='#77858b';ctx.lineWidth=1.5;for(let i=0;i<10;i++){let a=i*Math.PI/5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*16,Math.sin(a)*16);ctx.stroke()}
+   ctx.fillStyle='#c3ccce';ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();ctx.restore()
+ };
+ // Wheels and rear swingarm
+ wheel(-52);wheel(58);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle='#77848b';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-52,-2);ctx.lineTo(-15,-35);ctx.lineTo(18,-27);ctx.lineTo(58,-2);ctx.stroke();
+ // Rear shock and compact electric-moto frame
+ ctx.strokeStyle='#d2d8d8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-36,-8);ctx.lineTo(-18,-47);ctx.lineTo(18,-43);ctx.lineTo(43,-8);ctx.stroke();
+ ctx.strokeStyle='#3d4a51';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-17,-40);ctx.lineTo(5,-66);ctx.lineTo(29,-49);ctx.lineTo(18,-27);ctx.closePath();ctx.stroke();
+ // Battery / motor casing
+ let body=bikeName==='NIGHT RUNNER'?'#242c33':bikeName==='VOLT 01'?'#202f31':'#171e25';
+ ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-12,-43);ctx.lineTo(-2,-63);ctx.lineTo(24,-55);ctx.lineTo(30,-34);ctx.lineTo(6,-26);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#657178';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#b7c0c0';ctx.fillRect(-3,-49,19,3);ctx.fillStyle='#c8f36a';ctx.fillRect(1,-43,11,2);
+ // Long motocross seat, rear fender and front number plate
+ ctx.fillStyle='#10161d';ctx.beginPath();ctx.moveTo(-34,-71);ctx.quadraticCurveTo(-8,-79,17,-68);ctx.lineTo(24,-62);ctx.lineTo(-30,-61);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#202a32';ctx.beginPath();ctx.moveTo(-45,-52);ctx.lineTo(-70,-43);ctx.lineTo(-62,-35);ctx.lineTo(-35,-43);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#222d35';ctx.beginPath();ctx.moveTo(31,-68);ctx.lineTo(47,-78);ctx.lineTo(52,-70);ctx.lineTo(38,-57);ctx.closePath();ctx.fill();
+ // Front fork and handlebar
+ ctx.strokeStyle='#c3cbcc';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(31,-59);ctx.lineTo(55,-4);ctx.moveTo(40,-62);ctx.lineTo(60,-5);ctx.stroke();
+ ctx.strokeStyle='#222b32';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(31,-69);ctx.lineTo(47,-76);ctx.lineTo(59,-74);ctx.stroke();
+ ctx.fillStyle='#d7dedd';ctx.beginPath();ctx.moveTo(37,-82);ctx.lineTo(56,-84);ctx.lineTo(62,-66);ctx.lineTo(45,-63);ctx.closePath();ctx.fill();
+ // Rear fender and foot pegs
+ ctx.fillStyle='#161e25';ctx.beginPath();ctx.moveTo(-48,-57);ctx.lineTo(-74,-53);ctx.lineTo(-65,-46);ctx.lineTo(-43,-49);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#9ba7aa';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-9,-27);ctx.lineTo(-17,-18);ctx.moveTo(17,-25);ctx.lineTo(25,-17);ctx.stroke();
+ // Rider: black riding pants, white/black jersey, gloves, boots and full-face helmet
+ ctx.strokeStyle='#111923';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-8,-72);ctx.lineTo(-25,-91);ctx.lineTo(-36,-73);ctx.lineTo(-25,-52);ctx.lineTo(-5,-34);ctx.lineTo(5,-15);ctx.moveTo(-25,-52);ctx.lineTo(-43,-31);ctx.lineTo(-51,-10);ctx.moveTo(-5,-34);ctx.lineTo(20,-17);ctx.lineTo(39,-12);ctx.stroke();
+ ctx.strokeStyle='#d5d9d8';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-17,-88);ctx.lineTo(0,-105);ctx.lineTo(17,-94);ctx.lineTo(34,-72);ctx.stroke();
+ ctx.strokeStyle='#202b35';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-6,-88);ctx.lineTo(12,-96);ctx.lineTo(22,-83);ctx.stroke();
+ ctx.strokeStyle='#c8f36a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-91);ctx.lineTo(9,-101);ctx.stroke();
+ ctx.fillStyle='#111923';ctx.beginPath();ctx.ellipse(7,-117,18,20,-.15,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#384650';ctx.beginPath();ctx.moveTo(8,-122);ctx.lineTo(27,-118);ctx.lineTo(25,-110);ctx.lineTo(9,-111);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#c8f36a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-7,-131);ctx.lineTo(7,-137);ctx.lineTo(20,-130);ctx.stroke();
+ ctx.fillStyle='#171f28';ctx.fillRect(29,-73,12,6);ctx.fillRect(-48,-14,18,7);ctx.fillRect(31,-15,18,7);
  ctx.restore();
 }
 function render(){let camX=mode==='menu'?0:Math.max(0,bike.x-(W*(cam===2?.36:cam===1?.28:.3)));drawSky(camX);drawWorld(camX);if(mode!=='menu')drawBike(camX);particles.forEach(p=>{ctx.globalAlpha=clamp(p.t*2,0,1);ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(p.x-camX,p.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});if(mode==='menu'){ctx.fillStyle='#ffffff20';ctx.font='900 12px Arial';ctx.textAlign='center';ctx.fillText(maps[mapName].title,W/2,H*.87)}}
