@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LBX Wheelie King | NOVA</title>
+<style>
+:root{color-scheme:dark;--lime:#c8ff36;--panel:#111713;--muted:#9ba69c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d0b;color:#f3f6ef;font-family:system-ui,Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+.hud{position:fixed;inset:0;pointer-events:none;padding:16px;display:flex;justify-content:space-between;align-items:flex-start}
+.brand{font-weight:900;letter-spacing:.12em;font-size:12px;color:var(--lime)}.score{font-size:clamp(25px,5vw,42px);font-weight:900;line-height:1.1}.sub{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.stats{text-align:right}.pill{display:inline-block;margin-top:8px;padding:7px 10px;border:1px solid #44503f;border-radius:99px;background:#101710cc;font-size:11px;color:#dce7d5}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));padding:26px;background:#0d130fee;border:1px solid #384331;border-radius:18px;box-shadow:0 18px 70px #000a;text-align:center}
+h1{margin:6px 0 8px;font-size:clamp(27px,7vw,42px);line-height:1;font-weight:950;letter-spacing:-.04em}h1 span{color:var(--lime)}p{color:#aab5a7;font-size:14px;line-height:1.5}.go{width:100%;margin-top:12px;border:0;border-radius:10px;background:var(--lime);color:#10150b;padding:15px;font-weight:900;font-size:15px}
+.controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}.cluster{display:flex;gap:10px}.ctrl{pointer-events:auto;width:68px;height:58px;border-radius:13px;border:1px solid #a6b49b66;background:#101810c9;color:white;font-size:19px;font-weight:900;backdrop-filter:blur(6px);touch-action:none}.ctrl.gas{background:#c8ff36;color:#10150b;border:0}.ctrl small{display:block;font-size:9px;letter-spacing:.08em}.hidden{display:none}
+@media(min-width:800px){.ctrl{width:78px;height:64px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud"><div><div class="brand">NOVA // LBX WHEELIE KING</div><div class="score" id="score">0 m</div><div class="sub">wheelie distance</div></div><div class="stats"><div class="sub">BEST RUN</div><div class="score" id="best">0 m</div><div class="pill" id="status">READY</div></div></div>
+<div class="panel" id="menu"><div class="brand">NOVA ORIGINAL GAME</div><h1>LBX <span>WHEELIE</span><br>KING</h1><p>Hold throttle to lift the front wheel. Balance smoothly and keep the wheelie going to build your distance.</p><p><b>Keyboard:</b> W / ↑ throttle · A/D or ←/→ balance · S brake</p><button class="go" id="start">START RIDING</button></div>
+<div class="panel hidden" id="over"><div class="brand">RUN COMPLETE</div><h1>WHEELIE <span>OVER</span></h1><p id="result">Distance: 0 m</p><button class="go" id="again">RIDE AGAIN</button></div>
+<div class="controls"><div class="cluster"><button class="ctrl" data-key="left">◀<small>LEAN</small></button><button class="ctrl" data-key="right">▶<small>LEAN</small></button></div><div class="cluster"><button class="ctrl" data-key="brake">▼<small>BRAKE</small></button><button class="ctrl gas" data-key="gas">▲<small>THROTTLE</small></button></div></div>
+<script>
+(()=>{
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+const scoreEl=document.querySelector('#score'),bestEl=document.querySelector('#best'),statusEl=document.querySelector('#status');
+const menu=document.querySelector('#menu'),over=document.querySelector('#over'),result=document.querySelector('#result');
+let w=0,h=0,dpr=1,active=false,ended=false,last=0,dist=0,best=Number(localStorage.getItem('nova-lbx-best')||0);
+let speed=0,angle=.08,spin=0,ground=0,shake=0;
+const keys={gas:false,left:false,right:false,brake:false};
+bestEl.textContent=best+' m';
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function down(k,v){keys[k]=v}
+document.addEventListener('keydown',e=>{const m={ArrowUp:'gas',KeyW:'gas',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'brake',KeyS:'brake'};if(m[e.code]){e.preventDefault();down(m[e.code],true)}});
+document.addEventListener('keyup',e=>{const m={ArrowUp:'gas',KeyW:'gas',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'brake',KeyS:'brake'};if(m[e.code])down(m[e.code],false)});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();down(k,true)},off=e=>{e.preventDefault();down(k,false)};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+function start(){dist=0;speed=0;angle=.08;spin=0;active=true;ended=false;last=0;menu.classList.add('hidden');over.classList.add('hidden');statusEl.textContent='RIDING'}
+document.querySelector('#start').onclick=start;document.querySelector('#again').onclick=start;
+function finish(){active=false;ended=true;best=Math.max(best,Math.floor(dist));localStorage.setItem('nova-lbx-best',best);bestEl.textContent=best+' m';result.textContent='You rode '+Math.floor(dist)+' metres. Best: '+best+' m';over.classList.remove('hidden');statusEl.textContent='RUN ENDED';Object.keys(keys).forEach(k=>keys[k]=false)}
+function line(x1,y1,x2,y2,width,color){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function wheel(x,y,r){ctx.fillStyle='#080a08';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b5c1ad';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r*.7,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#596455';ctx.lineWidth=1;for(let i=0;i<8;i++){let a=i*Math.PI/4;line(x,y,x+Math.cos(a)*r*.68,y+Math.sin(a)*r*.68,1,'#596455')}}
+function bike(){let gx=w*.36,gy=h*.73,scale=Math.min(w/800,h/600);let rearX=gx,rearY=gy,frontX=gx+132*scale*Math.cos(angle),frontY=gy-132*scale*Math.sin(angle);
+ctx.save();ctx.translate(gx,gy);ctx.rotate(-angle*.08);
+wheel(0,0,25*scale);wheel(frontX-gx,frontY-gy,24*scale);
+line(0,-4,48*scale,-50*scale,8*scale,'#c8ff36');line(48*scale,-50*scale,frontX-gx-5*scale,frontY-gy+4*scale,7*scale,'#d8e0d3');
+line(0,-4,70*scale,-10*scale,6*scale,'#697766');line(70*scale,-10*scale,48*scale,-50*scale,6*scale,'#c8ff36');
+line(48*scale,-50*scale,58*scale,-74*scale,7*scale,'#e0e8d9');line(58*scale,-74*scale,83*scale,-76*scale,5*scale,'#aeb9a7');
+line(83*scale,-76*scale,frontX-gx,frontY-gy,4*scale,'#dce5d8');line(48*scale,-50*scale,frontX-gx,frontY-gy,4*scale,'#c8ff36');
+line(35*scale,-58*scale,15*scale,-82*scale,7*scale,'#b7c3b0');line(15*scale,-82*scale,-8*scale,-83*scale,6*scale,'#c8ff36');
+ctx.fillStyle='#c8ff36';ctx.beginPath();ctx.moveTo(22*scale,-55*scale);ctx.lineTo(62*scale,-60*scale);ctx.lineTo(55*scale,-42*scale);ctx.lineTo(18*scale,-40*scale);ctx.fill();
+ctx.restore();
+}
+function draw(t){let dt=Math.min((t-last)/1000||0,.032);last=t;ctx.clearRect(0,0,w,h);
+let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#17231b');sky.addColorStop(1,'#354536');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ctx.fillStyle='#253528';for(let i=0;i<8;i++){let x=((i*180-(dist*2)%180)+w)% (w+180)-80;ctx.beginPath();ctx.moveTo(x,h*.68);ctx.lineTo(x+55,h*.35+(i%3)*24);ctx.lineTo(x+120,h*.68);ctx.fill()}
+let gy=h*.73;ctx.fillStyle='#151a15';ctx.fillRect(0,gy,w,h-gy);ctx.fillStyle='#8a9882';ctx.fillRect(0,gy,w,3);
+ctx.strokeStyle='#a5b19b';ctx.lineWidth=2;ctx.setLineDash([32,28]);ctx.lineDashOffset=-(dist*5)%60;ctx.beginPath();ctx.moveTo(0,gy+55);ctx.lineTo(w,gy+55);ctx.stroke();ctx.setLineDash([]);
+if(active){
+if(keys.gas)speed=Math.min(340,speed+155*dt);else speed=Math.max(0,speed-35*dt);
+if(keys.brake)speed=Math.max(0,speed-280*dt);
+let lift=keys.gas?1:0;angle+=(lift?.7:0)*dt;
+if(keys.left)angle-=1.45*dt;if(keys.right)angle+=1.45*dt;
+angle+=(.23-angle)*dt*.35;angle=Math.max(-.22,Math.min(1.22,angle));
+if(speed>30&&angle>.24&&angle<.96)dist+=speed*dt/3.6;
+if(angle>1.13||angle<-.12||(!lift&&angle<.16&&dist>1)){finish()}
+scoreEl.textContent=Math.floor(dist)+' m';statusEl.textContent=angle>.35?'WHEELIE':'BUILDING SPEED';
+}
+bike();if(shake>0)shake--;
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+})();
+</script>
+</body></html>
