@@ -1,0 +1,13 @@
+name = "nova-portal-data-dev"
+main = "nova-data-worker.js"
+compatibility_date = "2026-12-10"
+
+[[kv_namespaces]]
+binding = "NOVA_DATA"
+id = "cd75c8ec0bbe4542981af527190b9c80"
+
+# Before any deployment, configure these as Cloudflare Worker secrets:
+# DEV_PASSWORD
+# SESSION_SECRET (use a long random value)
+# Set ALLOWED_ORIGIN as a plain-text variable to the exact Google Sites origin.
+# This file is an example configuration only; no deployment has been performed.
