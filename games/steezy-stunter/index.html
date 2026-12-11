@@ -34,7 +34,7 @@ canvas{display:block;width:100%;height:100%}
       <div>BEST<b id="best">0</b></div>
     </div>
   </div>
-  <div id="hint">W / ↑ ACCELERATE · A / D BALANCE · SPACE JUMP</div>
+  <div id="hint">W / ↑ GAS · A / D FLIPS · X WHEELIE · SPACE JUMP</div>
   <button id="restart">↻ RESTART</button>
   <div class="controls">
     <div class="pad">
@@ -43,6 +43,8 @@ canvas{display:block;width:100%;height:100%}
     </div>
     <div class="pad">
       <button class="ctrl" data-key="brake">▼</button>
+      <button class="ctrl" data-key="wheelie">WHEELIE</button>
+      <button class="ctrl" data-key="jump">JUMP</button>
       <button class="ctrl" id="gas" data-key="gas">GO</button>
     </div>
   </div>
@@ -51,11 +53,11 @@ canvas{display:block;width:100%;height:100%}
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=0,H=0,dpr=1,keys={},world=0,speed=0,vy=0,bikeY=0,angle=0,air=false,airTime=0,score=0,best=0,crashed=false,flash=0,last=0;
+let W=0,H=0,dpr=1,keys={},world=0,speed=0,vy=0,bikeY=0,angle=0,air=false,airTime=0,score=0,best=0,crashed=false,flash=0,last=0,rotation=0,stuntLabel='',stuntTimer=0,jumpLock=false;
 const ground=x=>{let y=H*.77+Math.sin(x*.003)*H*.035+Math.sin(x*.0011)*H*.025;for(let n=0;n<18;n++){let s=500+n*720,dx=x-s;if(dx>-100&&dx<250){let t=Math.max(0,Math.min(1,(dx+100)/350));y-=Math.sin(t*Math.PI)*Math.min(H*.12,75);}}return y;};
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(!bikeY)bikeY=ground(0)-28;}
 addEventListener('resize',resize);resize();
-function reset(){world=0;speed=0;vy=0;bikeY=ground(0)-28;angle=0;air=false;airTime=0;score=0;crashed=false;flash=0;}
+function reset(){world=0;speed=0;vy=0;bikeY=ground(0)-28;angle=0;air=false;airTime=0;score=0;crashed=false;flash=0;rotation=0;stuntLabel='';stuntTimer=0;jumpLock=false;}
 function down(k){return !!keys[k]}
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(k==='r')reset();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -71,25 +73,54 @@ ctx.strokeStyle='#202a36';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-18,-23);ct
 ctx.fillStyle='#e9f1f4';ctx.beginPath();ctx.ellipse(0,-32,9,12,-.2,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle='#e9f1f4';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(-10,-9);ctx.lineTo(-23,-5);ctx.moveTo(-10,-9);ctx.lineTo(8,-4);ctx.lineTo(18,4);ctx.stroke();
 ctx.restore();}
-function background(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101b3b');g.addColorStop(.58,'#e58b65');g.addColorStop(1,'#f5bd78');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#ffe0a0';ctx.beginPath();ctx.arc(W*.77,H*.27,Math.min(W,H)*.09,0,Math.PI*2);ctx.fill();
-for(let layer=0;layer<3;layer++){ctx.fillStyle=['#263653','#1a2c3e','#172333'][layer];ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W+20;x+=20){let wx=world*.22+x;let yy=H*(.58+layer*.07)+Math.sin(wx*.004+layer)*H*.035+Math.sin(wx*.011)*H*.018;ctx.lineTo(x,yy);}ctx.lineTo(W,H);ctx.fill();}}
-function update(dt){if(crashed){speed*=Math.pow(.985,dt*60);return;}
+function background(){
+let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#18264b');g.addColorStop(.42,'#8b5578');g.addColorStop(.72,'#ed895f');g.addColorStop(1,'#ffd18a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+// sunset glow and sun
+let glow=ctx.createRadialGradient(W*.76,H*.38,2,W*.76,H*.38,Math.min(W,H)*.42);glow.addColorStop(0,'#ffe9a8aa');glow.addColorStop(1,'#ff9c5500');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#ffe8ad';ctx.beginPath();ctx.arc(W*.76,H*.38,Math.min(W,H)*.085,0,Math.PI*2);ctx.fill();
+// distant clouds
+ctx.fillStyle='#f6b18a66';for(let i=0;i<5;i++){let x=((i*247-world*.08)%(W+220)+W+220)%(W+220)-80,y=H*(.2+(i%3)*.075);ctx.beginPath();ctx.ellipse(x,y,48,9,0,0,Math.PI*2);ctx.ellipse(x+30,y-5,32,12,0,0,Math.PI*2);ctx.fill();}
+// layered mountain silhouettes
+for(let layer=0;layer<3;layer++){ctx.fillStyle=['#584365','#35405a','#202f42'][layer];ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W+20;x+=12){let wx=world*(.08+layer*.07)+x;let yy=H*(.57+layer*.075)+Math.sin(wx*.003+layer)*H*.035+Math.sin(wx*.009)*H*.018;ctx.lineTo(x,yy);}ctx.lineTo(W,H);ctx.fill();}
+}
+function update(dt){
+if(crashed){speed*=Math.pow(.985,dt*60);return;}
 let gas=down('w')||down('arrowup')||down('gas'),brake=down('s')||down('arrowdown')||down('brake');
-if(gas)speed+=.16*dt*60;else speed-=.035*dt*60;if(brake)speed-=.23*dt*60;speed=Math.max(0,Math.min(13,speed));
-world+=speed*dt*60;
-let gy=ground(world)-28;
-if(!air&&bikeY>=gy-1){bikeY=gy;vy=0;let slope=(ground(world+10)-ground(world-10))/20;angle+=(Math.atan(slope)-angle)*.13; if(speed>2&&Math.abs(slope)>.55){air=true;vy=-speed*.32;airTime=0;}}
-else{air=true;airTime+=dt;vy+=.42*dt*60;bikeY+=vy*dt*60;
-let tilt=(down('a')||down('arrowleft')?-.075:0)+(down('d')||down('arrowright')?.075:0);angle+=tilt*dt*60;
-if(bikeY>=gy){bikeY=gy;air=false;vy=0;let a=((angle+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;if(Math.abs(a)>.95){crashed=true;flash=1;}else{if(airTime>.45){let pts=Math.round(airTime*100+Math.abs(angle)*55);score+=pts;}angle*=.25;airTime=0;}}}
+if(gas)speed+=.16*dt*60;else speed-=.035*dt*60;if(brake)speed-=.23*dt*60;speed=Math.max(0,Math.min(15,speed));
+world+=speed*dt*60;let gy=ground(world)-28;
+if(!air&&bikeY>=gy-1){
+bikeY=gy;vy=0;
+let slope=(ground(world+10)-ground(world-10))/20;
+let wheelie=down('x')||down('wheelie');
+let target=wheelie&&speed>2?-.42:Math.atan(slope);
+angle+=(target-angle)*.14;
+if(down('jump')||down(' ')){if(!jumpLock){air=true;vy=-Math.max(7,speed*.72);airTime=0;rotation=0;jumpLock=true;}}
+else jumpLock=false;
+if(!air&&speed>3&&Math.abs(slope)>.48){air=true;vy=-speed*.34;airTime=0;rotation=0;}
+}else{
+air=true;airTime+=dt;vy+=.38*dt*60;bikeY+=vy*dt*60;
+let tilt=(down('a')||down('arrowleft')?-.095:0)+(down('d')||down('arrowright')?.095:0);
+angle+=tilt*dt*60;rotation+=tilt*dt*60;
+if(bikeY>=gy){
+bikeY=gy;air=false;vy=0;
+let normalized=((angle+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+if(Math.abs(normalized)>.95){crashed=true;flash=1;stuntLabel='WIPEOUT';}
+else{
+let flips=Math.floor(Math.abs(rotation)/(Math.PI*2));
+let pts=Math.round(airTime*100+Math.abs(rotation)*65+(flips*500)+(down('x')?100:0));
+if(airTime>.35&&pts>0){score+=pts;stuntLabel=flips?flips+' FLIP'+(flips>1?'S':'')+'!':'CLEAN LANDING!';stuntTimer=1.8;}
+angle*=.18;airTime=0;rotation=0;
+}
+}
+}
+if(stuntTimer>0)stuntTimer-=dt;
 $('distance').textContent=Math.floor(world/12)+' m';$('score').textContent=score;$('best').textContent=Math.max(best,score);
 }
 function render(){background();let base=ground(world);ctx.fillStyle='#172a24';ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W+8;x+=8)ctx.lineTo(x,ground(world+x-W*.28));ctx.lineTo(W,H);ctx.fill();
 ctx.strokeStyle='#b5d27b';ctx.lineWidth=5;ctx.beginPath();for(let x=0;x<=W+8;x+=8){let y=ground(world+x-W*.28);if(!x)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
 for(let i=0;i<12;i++){let x=((i*173-world*.7)%(W+100)+W+100)%(W+100);let y=ground(world+x-W*.28);ctx.fillStyle='#152b27';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y-27);ctx.lineTo(x+4,y-20);ctx.lineTo(x+13,y-36);ctx.lineTo(x+20,y);ctx.fill();}
 let bx=W*.32,by=bikeY+(ground(world)-ground(world));drawBike(bx,by,angle);
-if(crashed){ctx.fillStyle='#07101cbb';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 34px Arial';ctx.fillText('WIPEOUT!',W/2,H/2-8);ctx.font='bold 16px Arial';ctx.fillText('Tap RESTART to ride again',W/2,H/2+25);}
+if(stuntTimer>0&&!crashed){ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 25px Arial';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(stuntLabel,W/2,H*.34);ctx.shadowBlur=0;}if(crashed){ctx.fillStyle='#07101cbb';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 34px Arial';ctx.fillText('WIPEOUT!',W/2,H/2-8);ctx.font='bold 16px Arial';ctx.fillText('Tap RESTART to ride again',W/2,H/2+25);}
 }
 function loop(t){let dt=Math.min(.032,(t-last)/1000||.016);last=t;update(dt);render();requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
