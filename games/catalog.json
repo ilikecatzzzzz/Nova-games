@@ -43,6 +43,27 @@
       "path": "/games/memory-matrix/",
       "kind": "puzzle",
       "status": "original"
+    },
+    {
+      "id": "tunnel-run",
+      "name": "NOVA Tunnel Run",
+      "path": "/games/tunnel-run/",
+      "kind": "arcade-runner",
+      "status": "original"
+    },
+    {
+      "id": "duck-math",
+      "name": "NOVA Duck Math",
+      "path": "/games/duck-math/",
+      "kind": "math-puzzle",
+      "status": "original"
+    },
+    {
+      "id": "block-lab",
+      "name": "NOVA Block Lab",
+      "path": "/games/block-lab/",
+      "kind": "sandbox",
+      "status": "original"
     }
   ]
 }
