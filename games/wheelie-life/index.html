@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NOVA Wheelie Life</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111827;color:#fff;font-family:Arial,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.top{display:flex;justify-content:space-between;padding:14px 18px;font-weight:900;text-shadow:0 2px 6px #000}.top b{color:#b9f36a}#score{font-size:22px}#controls{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;pointer-events:auto}.cluster{display:flex;gap:9px}button{border:1px solid #ffffff55;background:#111d2cdd;color:white;border-radius:14px;font-weight:900;padding:15px;min-width:64px;min-height:58px}button:active,button.on{background:#b9f36a;color:#14202b}.gas{border-radius:50%;width:82px;height:82px;background:#b9f36a;color:#14202b}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#0b1226b8}.panel{width:min(420px,90vw);padding:24px;border:1px solid #ffffff40;border-radius:18px;background:#111d2cee;text-align:center}.panel h1{margin:0 0 8px;font-size:34px}.panel h1 span{color:#b9f36a}.panel p{color:#cbd5e1;line-height:1.5;font-size:13px}.panel button{background:#b9f36a;color:#14202b;width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><div class="top"><div>NOVA <b>WHEELIE LIFE</b></div><div>WHEELIE <b id="score">0 FT</b> &nbsp; BEST <b id="best">0 FT</b></div></div><div id="controls"><div class="cluster"><button data-k="left">LEAN ◀</button><button data-k="right">LEAN ▶</button></div><div class="cluster"><button data-k="brake">BRAKE</button><button class="gas" data-k="gas">GAS</button></div></div></div>
+<div id="overlay"><div class="panel"><h1>NOVA <span>WHEELIE LIFE</span></h1><p>Keep the front wheel up, balance your bike, and ride as far as you can. Original NOVA game.</p><p>Keyboard: W / ↑ to lift · A/D or ←/→ to balance · S / ↓ to brake.</p><button id="start">START RIDING</button></div></div>
+<script>
+(()=>{
+const c=document.querySelector('#c'),x=c.getContext('2d'),$=id=>document.getElementById(id);
+let w=0,h=0,dpr=1,last=0,active=false,keys={},distance=0,best=Number(localStorage.getItem('nova-wheelie-best')||0),speed=0,angle=0,tilt=0,wheel=0,crash=0;
+$('best').textContent=best+' FT';
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function down(k){return !!keys[k]}
+function reset(){distance=0;speed=0;angle=0;tilt=0;wheel=0;crash=0;active=true;$('overlay').style.display='none'}
+$('start').onclick=reset;
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='enter'&&!active)reset()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on')},off=e=>{e.preventDefault();keys[k]=false;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off))});
+function bike(){let bx=w*.34,by=h*.72,scale=Math.min(1,w/850);x.save();x.translate(bx,by);x.rotate(angle);x.scale(scale,scale);
+x.strokeStyle='#dce5ef';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(-42,0);x.lineTo(-8,-25);x.lineTo(39,0);x.lineTo(7,-25);x.lineTo(-42,0);x.stroke();
+x.fillStyle='#b9f36a';x.fillRect(-8,-34,35,8);x.strokeStyle='#b9f36a';x.lineWidth=8;x.beginPath();x.moveTo(-8,-29);x.lineTo(5,-49);x.lineTo(25,-47);x.stroke();
+for(let xx of [-42,39]){x.beginPath();x.arc(xx,0,17,0,Math.PI*2);x.fillStyle='#101827';x.fill();x.strokeStyle='#aab7c7';x.lineWidth=3;x.stroke();x.beginPath();x.arc(xx,0,4,0,Math.PI*2);x.fillStyle='#b9f36a';x.fill()}
+x.strokeStyle='#f1c9a5';x.lineWidth=7;x.beginPath();x.moveTo(2,-48);x.lineTo(-4,-72);x.lineTo(15,-83);x.stroke();x.restore()}
+function draw(){let sky=x.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#233b58');sky.addColorStop(1,'#e6a477');x.fillStyle=sky;x.fillRect(0,0,w,h);x.fillStyle='#f7c58b';x.beginPath();x.arc(w*.78,h*.22,42,0,Math.PI*2);x.fill();x.fillStyle='#344353';x.fillRect(0,h*.72,w,h*.28);x.fillStyle='#202a36';x.fillRect(0,h*.72,w,5);for(let i=0;i<12;i++){let xx=((i*140-distance*.45)%(w+140)+w+140)%(w+140);x.fillStyle='#344a5d';x.fillRect(xx,h*.48,42,h*.24);x.fillStyle='#e2b27c';for(let j=0;j<3;j++)x.fillRect(xx+8+j*11,h*.51,5,7)}bike();x.fillStyle='#fff';x.font='12px Arial';x.fillText('KEEP THE FRONT WHEEL LIFTED',w*.5-85,h*.14)}
+function frame(t){let dt=Math.min((t-last)/1000||0,.033);last=t;if(active){let gas=down('w')||down('arrowup')||down('gas'),brake=down('s')||down('arrowdown')||down('brake'),left=down('a')||down('arrowleft')||down('left'),right=down('d')||down('arrowright')||down('right');speed=Math.max(0,Math.min(360,speed+(gas?190:-65)*dt-(brake?230*dt:0)));let target=gas?.42:0;angle+=(target-angle)*dt*3.2;angle+=(left?-.9:0)+(right?.9:0);angle*=Math.max(0,1-dt*2.2);if(angle<-.18||angle>.9){crash+=dt;if(crash>.45){active=false;best=Math.max(best,Math.floor(distance));localStorage.setItem('nova-wheelie-best',best);$('best').textContent=best+' FT';$('overlay').style.display='grid';$('overlay').querySelector('h1').innerHTML='RIDE <span>OVER</span>';$('overlay').querySelector('p').textContent='You rode '+Math.floor(distance)+' feet. Try to keep the bike balanced!';$('start').textContent='RIDE AGAIN'}}else{crash=0;if(angle>.16&&speed>70)distance+=speed*dt*.11}$('score').textContent=Math.floor(distance)+' FT'}draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
