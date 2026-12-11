@@ -1,6 +1,6 @@
 const enc = new TextEncoder();
 const cors = (origin, env) => ({
-  "Access-Control-Allow-Origin": origin === (env.ALLOWED_ORIGIN || "https://sites.google.com") ? origin : "null",
+  "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN && origin === env.ALLOWED_ORIGIN ? origin : "null",
   "Access-Control-Allow-Methods": "GET,PUT,DELETE,POST,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type,Authorization",
   "Vary": "Origin"
