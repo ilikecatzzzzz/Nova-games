@@ -22,6 +22,13 @@
       "path": "/games/surron-lbx-wheelie-king/",
       "kind": "wheelie",
       "status": "original"
+    },
+    {
+      "id": "dirt-dash",
+      "name": "Dirt Dash",
+      "path": "/games/dirt-dash/",
+      "kind": "arcade-bike",
+      "status": "original"
     }
   ]
 }
