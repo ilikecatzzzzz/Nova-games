@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "note": "Data-only catalog. Does not alter the NOVA website layout or publish games.",
+  "games": [
+    {
+      "id": "steezy-stunter",
+      "name": "LBX Stunt Rider",
+      "path": "/games/steezy-stunter/",
+      "kind": "stunt-bike",
+      "status": "existing"
+    },
+    {
+      "id": "wheelie-life",
+      "name": "Wheelie Life",
+      "path": "/games/wheelie-life/",
+      "kind": "wheelie",
+      "status": "original"
+    },
+    {
+      "id": "surron-lbx-wheelie-king",
+      "name": "LBX Wheelie King",
+      "path": "/games/surron-lbx-wheelie-king/",
+      "kind": "wheelie",
+      "status": "original"
+    }
+  ]
+}
