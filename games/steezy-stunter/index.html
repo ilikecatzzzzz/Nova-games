@@ -1,124 +1,125 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>LBX STUNT RIDER</title>
 <style>
-:root{--lime:#c8f36a;--glass:#101c2ddd;--line:#ffffff35}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b2a;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block}
-button{font:900 12px Arial;letter-spacing:1px;color:#fff;background:#14243add;border:1px solid var(--line);border-radius:10px;padding:11px 14px}button:active{background:var(--lime);color:#17202b}
-#hud{position:fixed;inset:0;pointer-events:none}.top{display:flex;justify-content:space-between;padding:15px 18px;align-items:flex-start;text-shadow:0 2px 9px #111}.brand{font-size:clamp(17px,3vw,28px);font-weight:1000;letter-spacing:2px}.brand span{color:var(--lime)}.stats{display:flex;gap:20px;text-align:right;font-size:9px;letter-spacing:1.4px;color:#e6e8e8}.stats b{display:block;color:var(--lime);font-size:clamp(17px,3vw,25px);margin-top:4px;letter-spacing:0}
-#rightButtons{position:absolute;right:16px;top:78px;display:flex;gap:7px;pointer-events:auto}#hint{position:absolute;bottom:105px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1.2px;color:#fff;text-shadow:0 2px 7px #000;white-space:nowrap}
-#controls{position:absolute;bottom:13px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:auto}.cluster{display:flex;gap:7px;align-items:end}.pad{width:clamp(49px,8vw,68px);height:clamp(49px,8vw,68px);font-size:15px;background:#122239dd}.pad.go{width:clamp(66px,10vw,86px);height:clamp(66px,10vw,86px);border-radius:50%;background:var(--lime);color:#17202b}.pad.special{min-width:clamp(65px,10vw,84px)}
-#banner{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;font-size:clamp(17px,3vw,28px);font-weight:1000;letter-spacing:2px;text-shadow:0 3px 14px #15202c;white-space:nowrap}#banner small{display:block;font-size:10px;letter-spacing:1.5px;margin-top:8px;font-weight:700}
-#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#101a2acc,#101a2a55),linear-gradient(0deg,#101a2a99,transparent);pointer-events:auto}
-.panel{width:min(540px,92vw);padding:25px;border:1px solid #ffffff45;border-radius:18px;background:#101c2ddd;box-shadow:0 18px 70px #0008;backdrop-filter:blur(12px)}
-.panel h1{font-size:clamp(27px,6vw,48px);line-height:.95;margin:0 0 8px;letter-spacing:1px}.panel h1 span{color:var(--lime)}.eyebrow{font-size:10px;letter-spacing:3px;color:#c8f36a;font-weight:900}.panel p{color:#c5ced3;font-size:13px;line-height:1.5}.menurow{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.menurow button{flex:1;min-width:120px}.primary{background:var(--lime);color:#17202b;border-color:var(--lime)}.choice{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.choice button{flex:1}.choice button.selected{border-color:var(--lime);color:var(--lime)}.hidden{display:none!important}
-#toast{position:absolute;top:33%;left:50%;transform:translateX(-50%);font-size:clamp(18px,4vw,30px);font-weight:1000;text-shadow:0 3px 15px #000;letter-spacing:2px;opacity:0;transition:opacity .15s;white-space:nowrap}
-@media(max-width:600px){.top{padding:10px}.stats{gap:9px}.cluster{gap:5px}.pad{width:45px;height:48px}.pad.special{min-width:58px}#controls{padding:0 8px}.panel{padding:20px}.stats div:nth-child(2){display:none}}
-</style>
-</head>
-<body>
-<canvas id="game"></canvas>
-<div id="hud">
- <div class="top"><div class="brand">LBX <span>STUNT RIDER</span></div><div class="stats"><div>SPEED<b id="speed">0</b></div><div>RUN<b id="distance">0 m</b></div><div>SCORE<b id="score">0</b></div><div>CASH<b id="cash">$0</b></div></div></div>
- <div id="rightButtons"><button id="camera">CAM: CHASE</button><button id="pause">Ⅱ</button></div>
- <div id="banner" class="hidden">SUNSET RUN<small>ARCADE MODE</small></div>
- <div id="toast"></div>
- <div id="hint">← → STEER　 SPACE / HOP　 SHIFT / BOOST</div>
- <div id="controls">
-  <div class="cluster"><button class="pad" data-key="left">◀</button><button class="pad" data-key="right">▶</button></div>
-  <div class="cluster"><button class="pad special" data-key="hop">HOP</button><button class="pad special" data-key="boost">BOOST</button><button class="pad go" data-key="gas">GO</button></div>
- </div>
-</div>
-<div id="menu">
- <div class="panel">
-  <div class="eyebrow">NOVA GAMES PRESENTS</div>
-  <h1>LBX <span>STUNT RIDER</span></h1>
-  <p>A sunset-soaked arcade bike world. Cruise the open trail, collect glow tokens, hit the floating trick zones and build your high score. Big, exaggerated game physics — just for fun.</p>
-  <div class="choice"><button class="selected" data-bike="WASP X">WASP X</button><button data-bike="NIGHT RUNNER">NIGHT RUNNER</button><button data-bike="VOLT 01">VOLT 01</button></div>
-  <div class="menurow"><button class="primary" id="play">START RIDE →</button><button id="garage">GARAGE</button><button id="time">TIME: SUNSET</button></div>
-  <p id="garageText" class="hidden">Garage preview: choose one of three fictional arcade rides above. More unlocks are coming.</p>
- </div>
-</div>
+:root{--lime:#c8f36a;--glass:#101b2be8;--line:#ffffff38}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172238;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}
+button,select{font:900 11px Arial;letter-spacing:1px;color:#fff;background:#17263be8;border:1px solid var(--line);border-radius:9px;padding:11px 13px}button:active,button.active{background:var(--lime);color:#14202b}button.primary{background:var(--lime);color:#17202b;border-color:var(--lime)}
+#hud{position:fixed;inset:0;pointer-events:none}.top{display:flex;justify-content:space-between;padding:14px 17px;text-shadow:0 2px 8px #000}.logo{font-size:clamp(17px,3vw,27px);font-weight:1000;letter-spacing:2px}.logo em{font-style:normal;color:var(--lime)}.stats{display:flex;gap:18px;text-align:right;font-size:9px;letter-spacing:1.4px}.stats b{display:block;color:var(--lime);font-size:clamp(17px,3vw,24px);margin-top:3px;letter-spacing:0}
+#topBtns{position:absolute;right:14px;top:69px;display:flex;gap:6px;pointer-events:auto}#controls{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 14px;pointer-events:auto}.group{display:flex;gap:7px;align-items:end}.pad{min-width:57px;height:57px;font-size:13px}.pad.go{width:75px;height:75px;border-radius:50%;background:var(--lime);color:#152131}.pad.trick{min-width:67px}.hint{position:absolute;bottom:94px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1px;text-shadow:0 2px 7px #000;white-space:nowrap}
+#toast{position:absolute;top:24%;left:50%;transform:translateX(-50%);font-size:clamp(18px,4vw,30px);font-weight:1000;letter-spacing:2px;text-shadow:0 3px 15px #000;opacity:0;transition:opacity .15s;white-space:nowrap}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#0c162bcc,#101a2a55),linear-gradient(0deg,#101a2a99,transparent);pointer-events:auto}.panel{width:min(560px,93vw);max-height:92vh;overflow:auto;padding:23px;border:1px solid #ffffff42;border-radius:17px;background:#101c2ddd;box-shadow:0 18px 70px #0009;backdrop-filter:blur(12px)}.eyebrow{font-size:10px;letter-spacing:3px;color:var(--lime);font-weight:900}.panel h1{font-size:clamp(28px,6vw,48px);line-height:.94;margin:8px 0;letter-spacing:1px}.panel h1 em{font-style:normal;color:var(--lime)}.panel p{color:#c6cdd4;font-size:12px;line-height:1.5}.section{margin-top:13px}.section label{display:block;color:#aebbc7;font-size:9px;letter-spacing:2px;margin-bottom:7px}.choices{display:flex;gap:7px;flex-wrap:wrap}.choices button{flex:1;min-width:105px}.choices button.selected{border-color:var(--lime);color:var(--lime)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.actions button{flex:1;min-width:120px}.hidden{display:none!important}.small{font-size:10px!important;color:#9daaba!important}
+@media(max-width:600px){.top{padding:9px}.stats{gap:9px}.stats div:nth-child(2){display:none}#controls{padding:0 7px;gap:4px}.group{gap:4px}.pad{min-width:45px;height:48px;padding:7px;font-size:10px}.pad.go{width:61px;height:61px}.pad.trick{min-width:52px}.hint{bottom:77px;font-size:8px}.panel{padding:18px}}
+</style></head>
+<body><canvas id="game"></canvas>
+<div id="hud"><div class="top"><div class="logo">LBX <em>STUNT RIDER</em></div><div class="stats"><div>SPEED<b id="speed">0</b></div><div>DISTANCE<b id="distance">0 m</b></div><div>SCORE<b id="score">0</b></div><div>CASH<b id="cash">$500</b></div></div></div>
+<div id="topBtns"><button id="cam">CAM: NORMAL</button><button id="pause">Ⅱ</button></div><div id="toast"></div>
+<div class="hint" id="hint">HOLD D / GO TO RIDE · WHEELIE: ↑ · LEAN: ← → · HOP: SPACE</div>
+<div id="controls"><div class="group"><button class="pad" data-key="leanL">◀ LEAN</button><button class="pad" data-key="leanR">LEAN ▶</button></div><div class="group"><button class="pad trick" data-key="wheelie">WHEELIE</button><button class="pad trick" data-key="hop">HOP</button><button class="pad go" data-key="gas">GO</button></div></div></div>
+<div id="menu"><div class="panel"><div class="eyebrow">NOVA GAMES PRESENTS</div><h1>LBX <em>STUNT RIDER</em></h1><p>A side-scrolling stunt ride. Build speed, lift the front wheel, balance your landings and chase a new high score through the sunset.</p>
+<div class="section"><label>CHOOSE YOUR BIKE</label><div class="choices" id="bikes"><button class="selected" data-bike="WASP X">WASP X</button><button data-bike="NIGHT RUNNER">NIGHT RUNNER</button><button data-bike="VOLT 01">VOLT 01</button></div></div>
+<div class="section"><label>RIDE LOCATION</label><div class="choices" id="maps"><button class="selected" data-map="docks">CONTAINER DOCKS</button><button data-map="beach">BEACH BOULEVARD</button><button data-map="cliffs">SUNSET CLIFFS</button></div></div>
+<div class="actions"><button class="primary" id="play">START RIDE →</button><button id="garage">GARAGE / RIDES</button><button id="settings">SETTINGS</button></div>
+<p id="extra" class="small">Controls: hold D or GO to accelerate. Up / Wheelie lifts the front. Left and right balance in the air. Space / Hop launches over bumps. Land both wheels smoothly for bonus points.</p></div></div>
 <script>
 (()=>{
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
-let W=0,H=0,D=1,keys={},last=0,active=false,paused=false,night=false,cameraMode=0,bikeName='WASP X';
-let speed=0,meters=0,score=0,cash=0,lane=0,laneV=0,air=0,airV=0,boost=0,combo=0,tokenTimer=0,flash=0,toastTimer=0,world=0,particles=[],best=0;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0)}
-addEventListener('resize',resize);resize();
-function message(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=1.5}
-function start(){active=true;paused=false;$('menu').classList.add('hidden');$('banner').classList.add('hidden');speed=0;meters=0;score=0;cash=0;lane=0;laneV=0;air=0;airV=0;boost=0;combo=0;world=0;particles=[];$('pause').textContent='Ⅱ'}
-$('play').onclick=start;
-$('garage').onclick=()=>{$('garageText').classList.toggle('hidden')};
-$('time').onclick=()=>{night=!night;$('time').textContent='TIME: '+(night?'NIGHT':'SUNSET')};
-document.querySelectorAll('[data-bike]').forEach(b=>b.onclick=()=>{bikeName=b.dataset.bike;document.querySelectorAll('[data-bike]').forEach(x=>x.classList.toggle('selected',x===b))});
-$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';if(paused){$('menu').classList.remove('hidden');$('banner').classList.remove('hidden');$('banner').innerHTML='PAUSED<small>PRESS PLAY TO CONTINUE</small>';$('play').textContent='RESUME RIDE →'}else{$('menu').classList.add('hidden');$('banner').classList.add('hidden');$('play').textContent='START RIDE →'}};
-$('camera').onclick=()=>{$('camera').textContent='CAM: '+(['CHASE','LOW','WIDE'][cameraMode=(cameraMode+1)%3])};
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(k==='enter'&&!active)start();if(k==='escape'&&active)$('pause').click()});
+let W=innerWidth,H=innerHeight, DPR=1, last=0, mode='menu',bikeName='WASP X',mapName='docks',cam=0,night=false,showGhost=true;
+const keys={};let cash=500,score=0,meters=0,runScore=0,toastTime=0,toastText='',boost=0,combo=0,comboTime=0,particles=[];
+const bike={x:80,y:0,vx:0,vy:0,angle:0,spin:0,lean:0,ground:true,wheelie:0,airTime:0,frontTouch:false,backTouch:false};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const maps={docks:{title:'CONTAINER DOCKS',sky:['#1a2945','#a35f70','#f4a36e'],ground:'#313b42',accent:'#c8f36a'},beach:{title:'BEACH BOULEVARD',sky:['#23465e','#db8c76','#ffd39b'],ground:'#b98c62',accent:'#7ce0d2'},cliffs:{title:'SUNSET CLIFFS',sky:['#222947','#a64e68','#f49b70'],ground:'#49404a',accent:'#f5c16c'}};
+function terrain(x){let base=H*.79, y=base+Math.sin(x*.006)*15+Math.sin(x*.017)*5;let section=Math.floor(x/780);let local=x-section*780;
+ if(local>420&&local<590)y-=Math.sin((local-420)/170*Math.PI)*Math.min(100,H*.13);
+ if(local>655&&local<740)y-=Math.sin((local-655)/85*Math.PI)*Math.min(48,H*.07);
+ return y}
+function reset(){bike.x=80;bike.y=terrain(bike.x)-34;bike.vx=0;bike.vy=0;bike.angle=0;bike.spin=0;bike.lean=0;bike.ground=true;bike.wheelie=0;bike.airTime=0;meters=0;runScore=0;score=0;boost=0;combo=0;particles=[]}
+function say(t){toastText=t;toastTime=1.7;$('toast').textContent=t;$('toast').style.opacity=1}
+function enterRide(){reset();mode='ride';$('menu').classList.add('hidden');$('play').textContent='START RIDE →';$('hint').textContent='HOLD D / GO TO RIDE · WHEELIE: ↑ · LEAN: ← → · HOP: SPACE';}
+$('play').onclick=()=>{if(mode==='paused'){mode='ride';$('menu').classList.add('hidden');return}enterRide()};
+$('pause').onclick=()=>{if(mode==='ride'){mode='paused';$('menu').classList.remove('hidden');$('play').textContent='RESUME RIDE →';$('extra').textContent='Ride paused. Resume to keep going, or choose another ride.'}else if(mode==='paused'){mode='ride';$('menu').classList.add('hidden')}};
+$('cam').onclick=()=>{cam=(cam+1)%3;$('cam').textContent='CAM: '+['NORMAL','BAR CAM','WIDE'][cam]};
+$('garage').onclick=()=>{$('extra').textContent='GARAGE — WASP X: balanced all-rounder · NIGHT RUNNER: heavier and stable · VOLT 01: quick acceleration. Pick a ride above.'};
+$('settings').onclick=()=>{$('extra').textContent='SETTINGS — Camera: use the top-right CAM button. Time of day: tap the sunset icon below. Sound is off in this build.'};
+const timeBtn=document.createElement('button');timeBtn.textContent='TIME: SUNSET';timeBtn.onclick=()=>{night=!night;timeBtn.textContent='TIME: '+(night?'NIGHT':'SUNSET')};$('menu').querySelector('.actions').appendChild(timeBtn);
+document.querySelectorAll('[data-bike]').forEach(b=>b.onclick=()=>{bikeName=b.dataset.bike;document.querySelectorAll('[data-bike]').forEach(x=>x.classList.toggle('selected',x===b));});
+document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapName=b.dataset.map;document.querySelectorAll('[data-map]').forEach(x=>x.classList.toggle('selected',x===b));});
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(k==='escape')$('pause').click();if(k==='enter'&&mode==='menu')enterRide()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true;b.style.background='#c8f36a';b.style.color='#17202b'},off=e=>{e.preventDefault();keys[k]=false;b.style.background='';b.style.color=''};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,off))});
-function sky(){
- let g=ctx.createLinearGradient(0,0,0,H);if(night){g.addColorStop(0,'#101c39');g.addColorStop(.55,'#3c426d');g.addColorStop(1,'#d17b74')}else{g.addColorStop(0,'#182747');g.addColorStop(.42,'#8b5972');g.addColorStop(.78,'#ef956b');g.addColorStop(1,'#ffd39a')}ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- let sx=W*.76,sy=H*.36,r=Math.min(W,H)*.105;let glow=ctx.createRadialGradient(sx,sy,2,sx,sy,r*3.8);glow.addColorStop(0,'#ffe8c4aa');glow.addColorStop(1,'#ffb16a00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
- ctx.fillStyle=night?'#f4e8d2':'#ffe9b5';ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.fill();
- for(let z=0;z<3;z++){ctx.fillStyle=['#71526d','#4b4a65','#303d54'][z];ctx.beginPath();ctx.moveTo(0,H*.7);for(let x=0;x<=W+10;x+=8){let q=x+world*(.08+z*.07);ctx.lineTo(x,H*(.48+z*.075)+Math.sin(q*.002)*H*.045+Math.sin(q*.006)*H*.015)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill()}
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;let on=e=>{e.preventDefault();keys[k]=true;b.classList.add('active')},off=e=>{e.preventDefault();keys[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off))});
+function pressed(...k){return k.some(x=>keys[x])}
+function update(dt){
+ if(mode!=='ride')return;
+ let gas=pressed('d','w','arrowright','gas')||pressed('gas'),brake=pressed('s','arrowleft'),wheelie=pressed('arrowup','wheelie'),leanL=pressed('a','arrowleft','leanL'),leanR=pressed('arrowdown','leanR');
+ let accel=bikeName==='VOLT 01'?500:bikeName==='NIGHT RUNNER'?370:430;
+ bike.vx+= (gas?accel:0)*dt;bike.vx-= (brake?480:85)*dt;bike.vx=clamp(bike.vx,0, bikeName==='NIGHT RUNNER'?530:610);
+ if(pressed('shift')&&boost<=0&&bike.vx>130){boost=1.2;say('BOOST!')}
+ if(boost>0){boost-=dt;bike.vx=clamp(bike.vx+300*dt,0,760);for(let i=0;i<2;i++)particles.push({x:bike.x-22,y:bike.y+15,vx:-120-Math.random()*90,vy:(Math.random()-.5)*70,t:.45})}
+ let oldX=bike.x,oldY=bike.y;bike.x+=bike.vx*dt;meters=Math.floor(bike.x/10);runScore+=bike.vx*dt*.045;
+ const rearX=bike.x-24,frontX=bike.x+25,groundRear=terrain(rearX)-16,groundFront=terrain(frontX)-16;
+ if(bike.ground){
+   bike.y=lerp(bike.y,Math.min(groundRear,groundFront),Math.min(1,dt*18));
+   let slope=Math.atan2(terrain(frontX)-terrain(rearX),49);
+   let targetAngle=slope-(wheelie?.48:0)+(leanR?.16:0)-(leanL?.16:0);
+   bike.angle=lerp(bike.angle,targetAngle,Math.min(1,dt*(wheelie?7:11)));
+   if(pressed(' ','hop')||pressed('space','hop')){bike.vy=-410;bike.ground=false;bike.airTime=0;say('HOP!')}
+   if(wheelie&&bike.vx>110){bike.wheelie+=dt;runScore+=dt*22;if(bike.wheelie>.8)combo=1}else bike.wheelie=Math.max(0,bike.wheelie-dt*2);
+   if(bike.y<groundRear-70){bike.ground=false;bike.vy=-40}
+ }else{
+   bike.airTime+=dt;bike.vy+=900*dt;bike.y+=bike.vy*dt;
+   let torque=(leanR?1:0)-(leanL?1:0);if(pressed('arrowup','wheelie'))torque-=.7;if(pressed('arrowdown'))torque+=.7;
+   bike.spin+=torque*3.8*dt;bike.angle+=bike.spin*dt;bike.spin*=Math.pow(.72,dt);
+   if(bike.airTime>.4&&Math.abs(bike.spin)>.15)runScore+=Math.abs(bike.spin)*dt*18;
+   if(bike.y>=Math.min(groundRear,groundFront)){
+     let landingAngle=Math.atan2(Math.sin(bike.angle),Math.cos(bike.angle));
+     if(Math.abs(landingAngle)>.9||bike.vy>700){say('WIPEOUT — RESETTING');cash=Math.max(0,cash-5);bike.vx*=.42;bike.y=Math.min(groundRear,groundFront);bike.angle=0;bike.spin=0;bike.ground=true;bike.vy=0;bike.wheelie=0}
+     else{bike.y=Math.min(groundRear,groundFront);bike.ground=true;bike.vy=0;bike.angle=landingAngle*.25;let bonus=Math.floor(70+bike.airTime*90+Math.abs(bike.spin)*65);runScore+=bonus;cash+=Math.max(1,Math.floor(bonus/100));say('CLEAN LANDING  +'+bonus);bike.airTime=0;bike.spin=0}
+   }
+ }
+ if(bike.x-oldX>0){for(let i=0;i<Math.floor(dt*5);i++)if(Math.random()<.3)particles.push({x:bike.x-20,y:bike.y+15,vx:-bike.vx*.2,vy:-20,t:.4})}
+ particles=particles.filter(p=>p.t>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt});
+ toastTime-=dt;if(toastTime<=0)$('toast').style.opacity=0;
+ score=Math.floor(runScore);$('speed').textContent=Math.round(bike.vx*.12)+' MPH';$('distance').textContent=meters+' m';$('score').textContent=score.toLocaleString();$('cash').textContent='$'+cash;
 }
-function road(){
- let horizon=H*.55,base=H*.91,center=W*.5-lane*W*.12;
- ctx.fillStyle='#26352f';ctx.fillRect(0,horizon,W,H-horizon);
- // perspective road
- ctx.fillStyle='#4a4b4b';ctx.beginPath();ctx.moveTo(W*.48,horizon);ctx.lineTo(W*.52,horizon);ctx.lineTo(W*.98,base);ctx.lineTo(W*.02,base);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#d9c69a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W*.48,horizon);ctx.lineTo(W*.02,base);ctx.moveTo(W*.52,horizon);ctx.lineTo(W*.98,base);ctx.stroke();
- for(let i=0;i<16;i++){let p=((i/16+world*.018)%1),y=horizon+(base-horizon)*p,half=2+p*W*.48;ctx.fillStyle=i%2?'#f6d7a0':'#c7c1a3';ctx.fillRect(W*.5-half*.34,y,Math.max(1,p*5),Math.max(1,p*2))}
- // roadside light gates
- for(let i=0;i<7;i++){let p=((i/7+world*.008)%1);if(p<.08)continue;let y=horizon+(base-horizon)*p,scale=.15+p*1.1,x=(i%2?W*.82:W*.18);ctx.fillStyle='#1e302d';ctx.fillRect(x-3*scale,y-34*scale,6*scale,34*scale);ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(x,y-37*scale,5*scale,0,Math.PI*2);ctx.fill()}
- // glowing trail markers
- for(let i=0;i<5;i++){let p=((i/5+world*.012)%1);let y=horizon+(base-horizon)*p;let x=W*.5+Math.sin(i*9+world*.025)*W*.34*p;ctx.fillStyle='#c8f36a';ctx.globalAlpha=.22+p*.6;ctx.beginPath();ctx.arc(x,y,2+p*8,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+function drawSky(cameraX){
+ let m=maps[mapName],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,night?'#101a35':m.sky[0]);g.addColorStop(.55,night?'#4b4b70':m.sky[1]);g.addColorStop(1,night?'#b46f70':m.sky[2]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ let sunX=W*.76,sunY=H*.31,r=Math.min(W,H)*.095;let glow=ctx.createRadialGradient(sunX,sunY,3,sunX,sunY,r*3.7);glow.addColorStop(0,'#ffe4b8aa');glow.addColorStop(1,'#ffc08000');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.fillStyle=night?'#e6d7c7':'#ffe6b6';ctx.beginPath();ctx.arc(sunX,sunY,r,0,Math.PI*2);ctx.fill();
+ for(let layer=0;layer<3;layer++){ctx.fillStyle=['#796078','#51506a','#353f56'][layer];ctx.beginPath();ctx.moveTo(0,H*.66);for(let x=0;x<=W+10;x+=7){let wx=x+cameraX*(.13+layer*.11);ctx.lineTo(x,H*(.43+layer*.075)+Math.sin(wx*.003)*H*.035+Math.sin(wx*.008)*H*.012)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill()}
+ if(mapName==='docks'){for(let i=0;i<7;i++){let x=((i*210-cameraX*.34)%(W+260)+W+260)%(W+260)-80,y=H*.56;ctx.fillStyle=['#b34e45','#d28c54','#436c80'][i%3];ctx.fillRect(x,y,135,65);ctx.strokeStyle='#ffffff30';for(let j=1;j<6;j++){ctx.beginPath();ctx.moveTo(x+j*22,y);ctx.lineTo(x+j*22,y+65);ctx.stroke()}}}
+ if(mapName==='beach'){ctx.fillStyle='#d6b080';ctx.fillRect(0,H*.64,W,H*.12);ctx.fillStyle='#5d9c9b';ctx.fillRect(0,H*.75,W,H*.1)}
+ if(mapName==='cliffs'){ctx.fillStyle='#4c3949';ctx.beginPath();ctx.moveTo(0,H*.7);for(let x=0;x<=W;x+=25)ctx.lineTo(x,H*.55+Math.sin((x+cameraX*.2)*.01)*30);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill()}
 }
-function drawBike(){
- let x=W*.5+lane*W*.12,y=H*(cameraMode===1?.77:.73)-air*H*.15,scale=Math.min(W/850,H/650)*(cameraMode===2?.8:1);
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- // shadow
- ctx.fillStyle='#111a1d77';ctx.beginPath();ctx.ellipse(0,40+air*12,76,15,0,0,Math.PI*2);ctx.fill();
- // wheels
- for(let wx of [-42,42]){ctx.fillStyle='#10171d';ctx.beginPath();ctx.ellipse(wx,20,18,28,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b7c6c5';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#c8f36a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(wx,20,9,18,0,0,Math.PI*2);ctx.stroke()}
- // chassis / fork
- ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#dbe2dd';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-42,20);ctx.lineTo(-15,-7);ctx.lineTo(18,20);ctx.lineTo(42,20);ctx.moveTo(-15,-7);ctx.lineTo(2,-30);ctx.lineTo(18,20);ctx.stroke();
- ctx.strokeStyle='#c8f36a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-15,-7);ctx.lineTo(4,-28);ctx.lineTo(25,-9);ctx.stroke();
- ctx.strokeStyle='#1b2631';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-20,-29);ctx.lineTo(10,-29);ctx.moveTo(29,-2);ctx.lineTo(45,-39);ctx.lineTo(56,-39);ctx.stroke();
- // rider, deliberately stylized
- ctx.fillStyle='#202b39';ctx.beginPath();ctx.ellipse(-2,-48,13,21,-.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e7ece7';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-4,-55);ctx.lineTo(-23,-29);ctx.lineTo(-36,-17);ctx.moveTo(-23,-29);ctx.lineTo(10,-19);ctx.lineTo(28,8);ctx.stroke();
- ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(1,-75,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172536';ctx.fillRect(5,-79,13,5);
+function drawWorld(cameraX){
+ let base=H*.79,screenX=x=>x-cameraX;
+ ctx.fillStyle=maps[mapName].ground;ctx.beginPath();ctx.moveTo(0,H);for(let sx=0;sx<=W+4;sx+=4)ctx.lineTo(sx,terrain(sx+cameraX));ctx.lineTo(W,H);ctx.fill();
+ ctx.strokeStyle='#d9c7a0';ctx.lineWidth=3;ctx.beginPath();for(let sx=0;sx<=W+4;sx+=4){let y=terrain(sx+cameraX);if(sx===0)ctx.moveTo(sx,y);else ctx.lineTo(sx,y)}ctx.stroke();
+ // shipping cranes and skyline
+ if(mapName==='docks'){for(let i=0;i<4;i++){let x=((i*420-cameraX*.48)%(W+500)+W+500)%(W+500)-100;ctx.strokeStyle='#263443';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x,H*.57);ctx.lineTo(x,H*.24);ctx.lineTo(x+110,H*.24);ctx.lineTo(x+110,H*.57);ctx.moveTo(x+110,H*.24);ctx.lineTo(x+145,H*.4);ctx.stroke()}}
+ // repeated distant lamps
+ for(let i=0;i<8;i++){let x=((i*220-cameraX*.7)%(W+240)+W+240)%(W+240)-20;let y=terrain(cameraX+x);ctx.strokeStyle='#202b35';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-65);ctx.lineTo(x+17,y-65);ctx.stroke();ctx.fillStyle='#ffe6a8';ctx.beginPath();ctx.arc(x+17,y-65,4,0,Math.PI*2);ctx.fill()}
+ // floating stunt markers
+ for(let i=0;i<5;i++){let wx=Math.floor((cameraX/600)+i)*600+350;let x=wx-cameraX;if(x>-30&&x<W+30){let y=terrain(wx)-85;ctx.strokeStyle='#c8f36a';ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#eaffbd';ctx.font='900 10px Arial';ctx.textAlign='center';ctx.fillText('TRICK',x,y-20)}}
+}
+function drawBike(cameraX){
+ let sx=bike.x-cameraX,sy=bike.y,scale=clamp(Math.min(W/950,H/700),.62,1.15);ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.rotate(bike.angle);
+ // ground shadow
+ ctx.restore();ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#08101a';ctx.beginPath();ctx.ellipse(sx,terrain(bike.x)+2,57*scale,7*scale,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.rotate(bike.angle);
+ const wheel=(x)=>{ctx.fillStyle='#111820';ctx.beginPath();ctx.arc(x,0,16,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d3d8d0';ctx.lineWidth=2.5;ctx.stroke();ctx.strokeStyle='#82949b';ctx.lineWidth=1;for(let i=0;i<8;i++){let a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+Math.cos(a)*13,Math.sin(a)*13);ctx.stroke()}ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(x,0,3,0,Math.PI*2);ctx.fill()};
+ wheel(-25);wheel(29);
+ // frame, fork, swingarm
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#d6dedc';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-8,-23);ctx.lineTo(13,-18);ctx.lineTo(29,0);ctx.moveTo(-8,-23);ctx.lineTo(1,-39);ctx.lineTo(13,-18);ctx.moveTo(-25,0);ctx.lineTo(13,-18);ctx.stroke();
+ ctx.strokeStyle=bikeName==='NIGHT RUNNER'?'#ef8b66':bikeName==='VOLT 01'?'#73d8d0':'#c8f36a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-10,-25);ctx.lineTo(8,-35);ctx.lineTo(19,-20);ctx.stroke();
+ ctx.strokeStyle='#202c38';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(25,-2);ctx.lineTo(38,-41);ctx.lineTo(48,-41);ctx.moveTo(-13,-32);ctx.lineTo(6,-32);ctx.stroke();
+ // rider torso and limbs
+ ctx.strokeStyle='#e9ece7';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-2,-43);ctx.lineTo(-12,-64);ctx.lineTo(2,-76);ctx.moveTo(-9,-58);ctx.lineTo(17,-39);ctx.lineTo(37,-40);ctx.moveTo(-10,-60);ctx.lineTo(-23,-39);ctx.lineTo(-18,-24);ctx.moveTo(-4,-44);ctx.lineTo(8,-22);ctx.lineTo(16,-8);ctx.stroke();
+ ctx.fillStyle='#253346';ctx.beginPath();ctx.ellipse(-1,-44,11,17,-.25,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(4,-84,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#152333';ctx.fillRect(8,-87,12,5);
  ctx.restore();
 }
-function update(dt){
- if(!active||paused)return;
- let left=keys.arrowleft||keys.a||keys.left,right=keys.arrowright||keys.d||keys.right,gas=keys.arrowup||keys.w||keys.gas,hop=keys[' ']||keys.hop,boostKey=keys.shift||keys.boost;
- speed=clamp(speed+(gas?23:-7)*dt,0,boost>0?34:24);
- if(boostKey&&boost<=0&&speed>7){boost=1.5;message('GLOW BOOST!')}
- if(boost>0){boost-=dt;speed=clamp(speed+11*dt,0,34);for(let i=0;i<3;i++)particles.push({x:W*.5+(Math.random()-.5)*60,y:H*.8,vx:(Math.random()-.5)*100,vy:Math.random()*55,life:.5})}
- laneV+=( (right?1:0)-(left?1:0))*14*dt;laneV*=Math.pow(.08,dt);lane=clamp(lane+laneV*dt,-1.35,1.35);
- if(hop&&air<=0){air=1;airV=2.7;message('ARCADE HOP!')}
- if(air>0){airV-=4.8*dt;air+=airV*dt;if(air<=0){air=0;score+=Math.round(80+speed*8);cash+=5;message('CLEAN LANDING  +5 TOKENS')}}
- world+=speed*dt;meters+=speed*dt*2.4;score+=Math.floor(speed*dt*1.3);
- tokenTimer-=dt;if(tokenTimer<=0){tokenTimer=2.2;if(Math.abs(lane)<1.1){cash+=1;score+=25;particles.push({x:W*.5+lane*W*.12,y:H*.67,vx:0,vy:-45,life:.8})}}
- particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
- if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}
- $('speed').textContent=Math.round(speed*4);$('distance').textContent=Math.floor(meters)+' m';$('score').textContent=score.toLocaleString();$('cash').textContent='$'+cash;
-}
-function render(){
- sky();road();
- particles.forEach(p=>{ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
- drawBike();
- if(!active){ctx.fillStyle='#fff';ctx.font='900 12px Arial';ctx.textAlign='center';ctx.fillText('YOUR RIDE STARTS HERE',W/2,H*.84)}
-}
-function loop(t){let dt=Math.min(.04,(t-last)/1000||.016);last=t;update(dt);render();requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
+function render(){let camX=mode==='menu'?0:Math.max(0,bike.x-(W*(cam===2?.36:cam===1?.28:.3)));drawSky(camX);drawWorld(camX);if(mode!=='menu')drawBike(camX);particles.forEach(p=>{ctx.globalAlpha=clamp(p.t*2,0,1);ctx.fillStyle='#c8f36a';ctx.beginPath();ctx.arc(p.x-camX,p.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});if(mode==='menu'){ctx.fillStyle='#ffffff20';ctx.font='900 12px Arial';ctx.textAlign='center';ctx.fillText(maps[mapName].title,W/2,H*.87)}}
+function loop(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
