@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NOVA Memory Matrix</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#070a12;color:#f5f7fb;font-family:system-ui,Arial}
+body{display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0%,#1b2940 0,#070a12 62%)}
+.wrap{width:min(520px,100%)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-size:11px;letter-spacing:.18em;font-weight:950;color:#a9f56b}.title{font-size:clamp(28px,7vw,42px);font-weight:1000;letter-spacing:-.04em;margin:4px 0}.sub{color:#9da9b9;font-size:13px}
+.stats{display:flex;gap:8px}.stat{min-width:72px;padding:9px 12px;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff08;text-align:center}.stat b{display:block;font-size:20px}.stat span{font-size:9px;letter-spacing:.12em;color:#a8b3c2}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.tile{aspect-ratio:1;border:1px solid #ffffff22;border-radius:14px;background:linear-gradient(145deg,#202d42,#121a29);color:#dce8f8;font-size:clamp(25px,7vw,42px);display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 14px #0005;transition:transform .15s,border-color .15s,background .15s;user-select:none}
+.tile:active{transform:scale(.96)}.tile.open{background:linear-gradient(145deg,#354a62,#202e42);border-color:#a9f56b}.tile.matched{background:#1d3326;border-color:#a9f56b;color:#c9ff9e;cursor:default}
+.actions{display:flex;gap:10px;margin-top:16px}.actions button{flex:1;padding:13px;border:1px solid #ffffff24;border-radius:11px;background:#182234;color:#fff;font-weight:850}.actions .primary{background:#a9f56b;color:#11180c;border:0}
+.note{text-align:center;color:#8190a3;font-size:11px;margin-top:14px;min-height:18px}
+@media(max-width:380px){.grid{gap:7px}.tile{border-radius:10px}.stat{min-width:62px;padding:7px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div class="top"><div><div class="brand">NOVA // PUZZLE ARCADE</div><div class="title">MEMORY MATRIX</div><div class="sub">Find all eight matching pairs.</div></div>
+ <div class="stats"><div class="stat"><b id="moves">0</b><span>MOVES</span></div><div class="stat"><b id="time">0:00</b><span>TIME</span></div></div></div>
+ <section class="grid" id="grid" aria-label="Memory cards"></section>
+ <div class="actions"><button class="primary" id="restart">NEW GAME</button><button id="hint">SHOW HINT</button></div>
+ <div class="note" id="note" aria-live="polite">Tap a card to flip it.</div>
+</main>
+<script>
+(()=>{
+ const icons=['✦','☾','◆','●','▲','⬟','✿','✧'];
+ const grid=document.getElementById('grid'),movesEl=document.getElementById('moves'),timeEl=document.getElementById('time'),note=document.getElementById('note');
+ let deck=[],first=null,lock=false,moves=0,matched=0,seconds=0,timer=null,hintTimer=null;
+ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ function clock(){seconds++;timeEl.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
+ function start(){clearInterval(timer);clearTimeout(hintTimer);deck=shuffle([...icons,...icons].map((v,i)=>({id:i,value:v,open:false,matched:false})));first=null;lock=false;moves=0;matched=0;seconds=0;movesEl.textContent='0';timeEl.textContent='0:00';note.textContent='Tap a card to flip it.';render();timer=setInterval(clock,1000)}
+ function render(){grid.innerHTML='';deck.forEach(card=>{const b=document.createElement('button');b.className='tile'+(card.open?' open':'')+(card.matched?' matched':'');b.type='button';b.setAttribute('aria-label',card.open||card.matched?card.value:'Hidden card');b.textContent=card.open||card.matched?card.value:'?';b.disabled=card.matched;b.addEventListener('click',()=>flip(card));grid.appendChild(b)})}
+ function flip(card){if(lock||card.open||card.matched)return;card.open=true;render();if(!first){first=card;return}moves++;movesEl.textContent=moves;const a=first;first=null;if(a.value===card.value){a.matched=card.matched=true;matched+=2;render();if(matched===deck.length){clearInterval(timer);note.textContent='All pairs found! '+moves+' moves in '+timeEl.textContent+'.'}}else{lock=true;note.textContent='Not a match — try again.';setTimeout(()=>{a.open=card.open=false;lock=false;render();note.textContent='Keep looking for matching pairs.'},750)}}
+ document.getElementById('restart').addEventListener('click',start);
+ document.getElementById('hint').addEventListener('click',()=>{if(lock)return;deck.forEach(c=>{if(!c.matched)c.open=true});render();note.textContent='Quick peek!';clearTimeout(hintTimer);hintTimer=setTimeout(()=>{deck.forEach(c=>{if(!c.matched)c.open=false});render();note.textContent='Find all eight pairs.'},900)});
+ start();
+})();
+</script>
+</body>
+</html>
