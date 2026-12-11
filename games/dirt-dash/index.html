@@ -11,6 +11,7 @@
 (()=>{const c=document.querySelector('#c'),x=c.getContext('2d'),$=s=>document.querySelector(s);let w,h,d=1,run=false,last=0,t=0,meters=0,spd=0,lane=0,items=[],best=+(localStorage.getItem('nova-dirt-best')||0);const k={left:false,right:false,gas:false,brake:false};$('#best').textContent='BEST '+best+' m';
 function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0)}addEventListener('resize',size);size();
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake'};addEventListener('keydown',e=>{if(map[e.code]){e.preventDefault();k[map[e.code]]=true}});addEventListener('keyup',e=>{if(map[e.code])k[map[e.code]]=false});
+addEventListener('blur',()=>{Object.keys(k).forEach(q=>k[q]=false)});
 document.querySelectorAll('[data-k]').forEach(b=>{let a=()=>k[b.dataset.k]=true,z=()=>k[b.dataset.k]=false;b.onpointerdown=e=>{e.preventDefault();a()};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,z))});
 function begin(){run=true;t=meters=spd=lane=0;items=[];last=0;$('#menu').classList.add('hidden');$('#end').classList.add('hidden')}
 $('#start').onclick=begin;$('#again').onclick=begin;
