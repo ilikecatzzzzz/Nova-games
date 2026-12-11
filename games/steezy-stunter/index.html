@@ -1,7 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steezy Stunter | NOVA Games</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050711;
+  font-family: Arial, sans-serif;
+}
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #050711;
+}
+.open-game {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  padding: 11px 15px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 10px;
+  background: #171d35;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 18px rgba(0,0,0,.4);
+}
+.open-game:focus, .open-game:hover {
+  background: #27345f;
+}
+</style>
+</head>
+<body>
 <iframe
   src="https://www.steezystunter.com/"
-  width="100%"
-  height="100%"
-  frameborder="0"
+  title="Steezy Stunter"
+  allow="fullscreen; gamepad; autoplay"
   allowfullscreen>
 </iframe>
+<a class="open-game" href="https://www.steezystunter.com/" target="_blank" rel="noopener noreferrer">
+  Game not loading? Open Steezy Stunter
+</a>
+</body>
+</html>
