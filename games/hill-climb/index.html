@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NOVA Hill Climb</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10131b;color:#fff;font-family:system-ui,Arial;touch-action:none}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;inset:14px 16px auto;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.18em;color:#b8f36b}.number{font-size:30px;font-weight:950;line-height:1.1}.muted{font-size:10px;letter-spacing:.12em;color:#c4c9d2}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100% - 30px));padding:25px;border:1px solid #53614a;border-radius:16px;background:#101720f2;text-align:center}.panel h1{font-size:39px;line-height:.95;margin:10px 0}.panel h1 span{color:#b8f36b}.panel p{font-size:13px;line-height:1.5;color:#c1c9d1}.panel button{width:100%;padding:14px;margin-top:8px;border:0;border-radius:9px;background:#b8f36b;color:#12180d;font-weight:950}.hidden{display:none}
+.controls{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}.cluster{display:flex;gap:8px}.controls button{pointer-events:auto;width:66px;height:58px;border:1px solid #ffffff55;border-radius:12px;background:#17212bdc;color:white;font-size:20px;font-weight:900}.controls button.gas{background:#b8f36b;color:#11180c;border:0}.controls small{display:block;font-size:9px;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+ <div><div class="eyebrow">NOVA // HILL CLIMB</div><div class="number" id="distance">0 m</div><div class="muted">DISTANCE</div></div>
+ <div style="text-align:right"><div class="muted">STARS</div><div class="number" id="stars">0</div><div class="muted" id="best">BEST 0 m</div></div>
+</div>
+<div class="panel" id="menu">
+ <div class="eyebrow">ORIGINAL NOVA GAME</div><h1>HILL <span>CLIMB</span></h1>
+ <p>Ride over rolling hills, grab the glowing stars and keep your bike balanced. Land smoothly to keep your run going.</p>
+ <p>Keyboard: W/↑ gas · S/↓ brake · A/D or ←/→ balance</p>
+ <button id="start">START RIDE</button>
+</div>
+<div class="panel hidden" id="finish">
+ <div class="eyebrow">RIDE OVER</div><h1>GOOD <span>RUN</span></h1>
+ <p id="result"></p><button id="retry">RIDE AGAIN</button>
+</div>
+<div class="controls">
+ <div class="cluster"><button data-control="back">◀<small>LEAN</small></button><button data-control="forward">▶<small>LEAN</small></button></div>
+ <div class="cluster"><button data-control="brake">▼<small>BRAKE</small></button><button class="gas" data-control="gas">▲<small>GAS</small></button></div>
+</div>
+<script>
+(()=>{
+ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+ const $=id=>document.getElementById(id);
+ let W=innerWidth,H=innerHeight,D=1,last=0,active=false,world=0,speed=0,air=0,vy=0,angle=0,stars=0,elapsed=0,items=[],best=+(localStorage.getItem('nova-hill-best')||0);
+ const input={gas:false,brake:false,back:false,forward:false};
+ $('best').textContent='BEST '+best+' m';
+ function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0)}
+ addEventListener('resize',resize);resize();
+ const keys={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'back',KeyA:'back',ArrowRight:'forward',KeyD:'forward'};
+ addEventListener('keydown',e=>{if(keys[e.code]){e.preventDefault();input[keys[e.code]]=true}});
+ addEventListener('keyup',e=>{if(keys[e.code])input[keys[e.code]]=false});
+ document.querySelectorAll('[data-control]').forEach(b=>{const k=b.dataset.control;b.addEventListener('pointerdown',e=>{e.preventDefault();input[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>input[k]=false))});
+ function ground(x){return H*.72+Math.sin(x*.006)*34+Math.sin(x*.014+1.4)*17+Math.sin(x*.0022)*28}
+ function start(){active=true;world=0;speed=95;air=0;vy=0;angle=0;stars=0;elapsed=0;items=[];last=0;Object.keys(input).forEach(k=>input[k]=false);$('menu').classList.add('hidden');$('finish').classList.add('hidden')}
+ $('start').onclick=start;$('retry').onclick=start;
+ function end(){active=false;best=Math.max(best,Math.floor(world/10));localStorage.setItem('nova-hill-best',best);$('best').textContent='BEST '+best+' m';$('result').textContent='Distance: '+Math.floor(world/10)+' m · Stars: '+stars+' · Time: '+elapsed.toFixed(1)+' s';$('finish').classList.remove('hidden');Object.keys(input).forEach(k=>input[k]=false)}
+ function drawBike(x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.lineWidth=5;ctx.strokeStyle='#b8f36b';ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-25,-5);ctx.lineTo(-4,-22);ctx.lineTo(25,-5);ctx.lineTo(-25,-5);ctx.stroke();ctx.strokeStyle='#e7edf2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-22);ctx.lineTo(1,-34);ctx.lineTo(19,-34);ctx.stroke();for(const wx of [-25,25]){ctx.beginPath();ctx.arc(wx,0,12,0,Math.PI*2);ctx.fillStyle='#10151b';ctx.fill();ctx.strokeStyle='#dce4e8';ctx.lineWidth=2;ctx.stroke()}ctx.fillStyle='#b8f36b';ctx.fillRect(-10,-30,19,7);ctx.restore()}
+ function frame(now){const dt=Math.min((now-last)/1000||0,.032);last=now;
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#18263a');sky.addColorStop(1,'#657b85');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<9;i++){const px=((i*173-world*.12)%(W+180)+W+180)%(W+180)-70;ctx.fillStyle='#ffffff12';ctx.beginPath();ctx.arc(px,90+(i%3)*32,24+(i%4)*8,0,Math.PI*2);ctx.fill()}
+  const baseX=world,baseY=ground(baseX),bikeX=W*.34,bikeY=baseY-air-13;
+  if(active){elapsed+=dt;speed=Math.max(45,Math.min(245,speed+(input.gas?125: -12)*dt-(input.brake?180*dt:0)));world+=speed*dt;const slope=Math.atan((ground(world+3)-ground(world-3))/6);
+   if(air<=0){angle=slope+(input.forward?-.045:0)+(input.back?.045:0);if(input.gas&&Math.abs(slope)<.65)vy=-Math.max(0,(speed-95)*.10);if(vy<0)air=1}
+   else{angle+=(input.forward?-1.8:0)+(input.back?1.8:0);angle*=Math.pow(.995,dt*60);vy+=520*dt;air=Math.max(0,air-vy*dt);if(air===0){if(Math.abs(angle-slope)>1.15){end()}else{angle=slope;vy=0}}}
+   if(Math.random()<dt*.45)items.push({x:world+W*.7+Math.random()*W*.4,y:ground(world+W*.7)+-65-Math.random()*45,taken:false});
+   for(const item of items){if(!item.taken&&Math.abs(item.x-world)<34&&Math.abs(item.y-(ground(world)-air-45))<65){item.taken=true;stars++;$('stars').textContent=stars}}
+   items=items.filter(q=>q.x>world-100&&q.x<world+W*1.5&&!q.taken);
+   $('distance').textContent=Math.floor(world/10)+' m';
+  }
+  ctx.fillStyle='#263d37';ctx.beginPath();ctx.moveTo(0,H);for(let sx=0;sx<=W+8;sx+=8){const wx=world+sx-bikeX;ctx.lineTo(sx,ground(wx))}ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#b8f36b';ctx.lineWidth=4;ctx.beginPath();for(let sx=0;sx<=W+8;sx+=8){const yy=ground(world+sx-bikeX);if(sx===0)ctx.moveTo(sx,yy);else ctx.lineTo(sx,yy)}ctx.stroke();
+  for(const item of items){const sx=bikeX+item.x-world;ctx.fillStyle='#ffe36a';ctx.shadowColor='#ffe36a';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(sx,item.y,8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
+  const currentSlope=Math.atan((ground(world+3)-ground(world-3))/6);drawBike(bikeX,bikeY,active?angle:currentSlope);
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+})();
+</script>
+</body>
+</html>
