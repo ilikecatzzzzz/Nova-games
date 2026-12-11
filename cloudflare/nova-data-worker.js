@@ -5,7 +5,7 @@ const cors = (origin, env) => ({
   "Access-Control-Allow-Headers": "Content-Type,Authorization",
   "Vary": "Origin"
 });
-function b64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");}
+function b64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
 function unb64url(s){s=s.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
 async function sign(data,secret){const key=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return b64url(await crypto.subtle.sign("HMAC",key,enc.encode(data)));}
 async function tokenFor(secret){const payload=b64url(enc.encode(JSON.stringify({sub:"nova-admin",exp:Date.now()+8*60*60*1000})));return payload+"."+await sign(payload,secret);}
