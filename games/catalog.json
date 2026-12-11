@@ -36,6 +36,13 @@
       "path": "/games/hill-climb/",
       "kind": "hill-climb",
       "status": "original"
+    },
+    {
+      "id": "memory-matrix",
+      "name": "Memory Matrix",
+      "path": "/games/memory-matrix/",
+      "kind": "puzzle",
+      "status": "original"
     }
   ]
 }
