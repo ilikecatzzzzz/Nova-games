@@ -30,7 +30,7 @@
 <script>
 (()=>{
 const canvas=document.getElementById('game'),c=canvas.getContext('2d'),$=id=>document.getElementById(id);
-let w=0,h=0,dpr=1,keys={},last=0,worldX=0,vx=0,y=0,vy=0,angle=0,spin=0,air=false,airTime=0,score=0,best=0,crash=false,crashTimer=0,combo=0,toast=0,toastText='',started=false,dust=[];
+let w=0,h=0,dpr=1,keys={},last=0,worldX=0,vx=0,y=0,vy=0,angle=0,spin=0,air=false,airTime=0,score=0,best=0,crash=false,crashTimer=0,combo=0,toast=0,toastText='',started=false,dust=[],suspension=0,wheelSpin=0,jumpLatch=false,lean=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ramps=[850,1640,2510,3460,4380,5330,6320,7420,8510,9670,10800,12000];
 function terrain(x){
@@ -40,7 +40,7 @@ function terrain(x){
 }
 function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;c.setTransform(dpr,0,0,dpr,0,0);if(!y)y=terrain(0)-24;}
 addEventListener('resize',resize);resize();
-function reset(){worldX=0;vx=0;y=terrain(0)-24;vy=0;angle=0;spin=0;air=false;airTime=0;score=0;crash=false;crashTimer=0;combo=0;toast=0;started=false;dust=[];setMessage('RIDE INTO THE SUNSET','BUILD SPEED · HIT RAMPS · LAND YOUR TRICKS');}
+function reset(){worldX=0;vx=0;y=terrain(0)-25;vy=0;angle=0;spin=0;air=false;airTime=0;score=0;crash=false;crashTimer=0;combo=0;toast=0;started=false;dust=[];suspension=0;wheelSpin=0;jumpLatch=false;lean=0;setMessage('RIDE INTO THE SUNSET','BUILD SPEED · HIT RAMPS · LAND YOUR TRICKS');}
 function setMessage(a,b){$('message').firstChild.textContent=a;$('submessage').textContent=b;}
 function showToast(t){toastText=t;toast=1.65;setMessage(t,'');}
 function held(k){return !!keys[k];}
@@ -69,35 +69,51 @@ function bike(x,yy,a,wheeliePose){
 function update(dt){
  if(crash){crashTimer-=dt;vx*=Math.pow(.25,dt);if(crashTimer<=0)setMessage('WIPEOUT','PRESS RESTART TO RIDE AGAIN');return;}
  const gas=held('w')||held('arrowup')||held('gas'),brake=held('s')||held('arrowdown')||held('brake'),wheelie=held('x')||held('wheelie');
- if(gas){vx+=17*dt;started=true;}else vx-=2.1*dt;
- if(brake)vx-=22*dt;vx=clamp(vx,0,19);
+ const jump=held('jump')||held(' ');
+ if(gas){vx+=12.5*dt;started=true;}else vx-=1.25*dt;
+ if(brake)vx-=19*dt;
+ vx=clamp(vx,0,17.5);
+ wheelSpin+=vx*dt*.48;
  worldX+=vx*dt*22;
  let gy=terrain(worldX)-25;
  if(!air){
-  y=gy;vy=0;
-  let slope=Math.atan((terrain(worldX+5)-terrain(worldX-5))/10);
-  angle+=(slope-angle)*Math.min(1,dt*9);
-  if(wheelie&&vx>2)angle+=(-.48-angle)*Math.min(1,dt*7);
-  if((held('jump')||held(' '))&&vx>1){air=true;airTime=0;vy=-Math.max(5.8,vx*.62);spin=0;}
-  else if(vx>6&&terrain(worldX+20)<terrain(worldX)-8){air=true;airTime=0;vy=-Math.max(4.5,vx*.42);spin=0;}
+  // Arcade suspension: springy chassis response over uneven ground.
+  let slope=Math.atan((terrain(worldX+8)-terrain(worldX-8))/16);
+  let desired=gy;
+  let springError=desired-y;
+  vy+=springError*24*dt;
+  vy*=Math.pow(.12,dt);
+  y+=vy*dt;
+  suspension=clamp(-springError*.35,-5,7);
+  angle+=(slope-angle)*Math.min(1,dt*7);
+  if(wheelie&&vx>1.5){angle+=(-.62-angle)*Math.min(1,dt*5.5);}
+  else if(!wheelie&&Math.abs(angle-slope)<.08)angle+=(slope-angle)*.08;
+  if(jump&&!jumpLatch&&vx>1){air=true;airTime=0;vy=-Math.max(6,vx*.55);spin=0;jumpLatch=true;}
+  if(!jump)jumpLatch=false;
+  // Leave the lip of an actual ramp with a speed-dependent launch.
+  if(!air&&vx>5.5&&terrain(worldX+24)<terrain(worldX)-5){air=true;airTime=0;vy=-Math.max(4.2,vx*.34);spin=0;}
+  y=clamp(y,gy-9,gy+5);
  }else{
-  airTime+=dt;vy+=20*dt;y+=vy*dt;
-  let rot=(held('a')||held('arrowleft')? -1:0)+(held('d')||held('arrowright')?1:0);
-  angle+=rot*3.1*dt;spin+=rot*3.1*dt;
+  airTime+=dt;
+  vy+=17.5*dt;
+  y+=vy*dt;
+  let rot=(held('a')||held('arrowleft')||held('left')?-1:0)+(held('d')||held('arrowright')||held('right')?1:0);
+  angle+=rot*2.85*dt;
+  spin+=rot*2.85*dt;
   let ground=terrain(worldX)-25;
   if(y>=ground&&vy>0){
    y=ground;air=false;vy=0;
    let norm=((angle+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
-   if(Math.abs(norm)>.9){crash=true;crashTimer=1.2;showToast('WIPEOUT');}
+   if(Math.abs(norm)>.88){crash=true;crashTimer=1.1;showToast('WIPEOUT');}
    else{
     let flips=Math.floor(Math.abs(spin)/(Math.PI*2));
-    let points=Math.round(airTime*110+Math.abs(spin)*55+flips*450+(wheelie?80:0));
-    if(airTime>.25){score+=Math.max(50,points);best=Math.max(best,score);showToast(flips?flips+' FLIP'+(flips>1?'S':'')+' · +'+points:'CLEAN LANDING · +'+Math.max(50,points));}
-    angle=norm*.18;spin=0;airTime=0;
+    let points=Math.round(airTime*95+Math.abs(spin)*45+flips*400+(wheelie?60:0));
+    if(airTime>.28){score+=Math.max(40,points);best=Math.max(best,score);showToast(flips?flips+' FLIP'+(flips>1?'S':'')+' · +'+points:'CLEAN LANDING · +'+Math.max(40,points));}
+    angle=norm*.16;spin=0;airTime=0;suspension=5;
    }
   }
  }
- if(vx>1&&Math.random()<.35){let gx=w*.32-25;dust.push({x:gx,y:terrain(worldX)-8,vx:-Math.random()*65-20,vy:-Math.random()*35,life:.45});}
+ if(vx>1&&Math.random()<.3){dust.push({x:w*.32-25,y:terrain(worldX)-7,vx:-Math.random()*55-15,vy:-Math.random()*24,life:.42});}
  dust=dust.filter(p=>p.life>0);dust.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;});
  if(toast>0){toast-=dt;if(toast<=0)setMessage('','');}
  $('speed').textContent=Math.round(vx*3.2);$('distance').textContent=Math.floor(worldX/10)+' m';$('score').textContent=score;$('best').textContent=Math.max(best,score);
@@ -111,7 +127,7 @@ function render(){
  // scrubby trees and track markers
  for(let i=0;i<16;i++){let wx=Math.floor((worldX-w*.32)/180)*180+i*180+90,sx=wx-worldX+w*.32,yy=terrain(wx);if(sx<-30||sx>w+30)continue;c.fillStyle='#1e342f';c.beginPath();c.moveTo(sx,yy);c.lineTo(sx-13,yy-32);c.lineTo(sx-3,yy-27);c.lineTo(sx+5,yy-46);c.lineTo(sx+19,yy);c.fill();}
  dust.forEach(p=>{c.globalAlpha=clamp(p.life/.45,0,1);c.fillStyle='#f4d4a1';c.beginPath();c.arc(p.x,p.y,3,0,Math.PI*2);c.fill();c.globalAlpha=1;});
- bike(w*.32,y,angle,!air&&(held('x')||held('wheelie'))&&vx>2);
+ bike(w*.32,y+suspension,angle,!air&&(held('x')||held('wheelie'))&&vx>2);
  // small track distance marker
  c.fillStyle='#ffffff55';c.font='bold 10px Arial';c.fillText('NOVA DESERT RUN',w-145,h*.58);
  if(crash){c.fillStyle='#08111dcc';c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#fff';c.font='1000 38px Arial';c.fillText('WIPEOUT!',w/2,h/2);c.font='bold 14px Arial';c.fillText('RESTART TO TRY AGAIN',w/2,h/2+28);}
